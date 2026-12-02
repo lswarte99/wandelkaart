@@ -1,1 +1,351 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Testrondje — Leaflet GPX Navigatie</title>
 
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#B84A39" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f2efe9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .leaflet-control-zoom {
+      display: none;
+    }
+
+    /* POI-icoon stijl (alleen voor benoemde waypoints) */
+    .poi-marker {
+      width: 28px;
+      height: 28px;
+      background-color: #B84A39;
+      border: 2.5px solid #ffffff;
+      border-radius: 50%;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      font-family: Georgia, serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* GPS-navigatiepijl op echte kaartcoördinaten */
+    .gps-arrow-wrapper {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gps-ring {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: rgba(37, 99, 235, 0.25);
+      animation: pulse-ring 2s infinite ease-out;
+    }
+
+    .gps-arrow {
+      width: 28px;
+      height: 28px;
+      transform: rotate(0deg);
+      transition: transform 0.25s ease-out;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+      z-index: 2;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.75); opacity: 0.85; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    /* Vizier-knop rechtsonder */
+    .gps-btn {
+      position: absolute;
+      bottom: 24px;
+      right: 18px;
+      width: 50px;
+      height: 50px;
+      background-color: #ffffff;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      z-index: 1000;
+      outline: none;
+      transition: background-color 0.2s, border-color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gps-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: #444444;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.2s;
+    }
+
+    .gps-btn.following {
+      background-color: #fdf2f0;
+      border-color: #B84A39;
+    }
+
+    .gps-btn.following svg {
+      stroke: #B84A39;
+    }
+
+    .gps-btn.paused {
+      background-color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .gps-btn.paused svg {
+      stroke: #2563eb;
+    }
+
+    .gps-btn.searching svg {
+      opacity: 0.4;
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.3; }
+      50% { transform: scale(1.08); opacity: 0.8; }
+      100% { transform: scale(0.9); opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- Symmetrisch 4-punts vizier -->
+  <button id="gpsBtn" class="gps-btn" title="Volg GPS-locatie" aria-label="Volg GPS-locatie">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7" />
+      <line x1="12" y1="1" x2="12" y2="5" />
+      <line x1="12" y1="19" x2="12" y2="23" />
+      <line x1="1" y1="12" x2="5" y2="12" />
+      <line x1="19" y1="12" x2="23" y2="12" />
+      <circle cx="12" cy="12" r="2" fill="#444444" stroke="none" />
+    </svg>
+  </button>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
+
+  <script>
+    const map = L.map('map', {
+      minZoom: 8,
+      maxZoom: 19,
+      zoomControl: false
+    }).setView([52.8935, 4.7455], 16);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    const poiIcon = L.divIcon({
+      className: '',
+      html: '<div class="poi-marker">i</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14]
+    });
+
+    new L.GPX('route.gpx', {
+      async: true,
+      polyline_options: {
+        color: '#1E40AF',
+        weight: 5,
+        opacity: 0.85,
+        lineCap: 'round'
+      },
+      marker_options: {
+        startIconUrl: null,
+        endIconUrl: null,
+        shadowUrl: null,
+        wptIcons: {
+          '': poiIcon
+        }
+      }
+    }).on('loaded', function(e) {
+      map.fitBounds(e.target.getBounds(), { padding: [35, 35] });
+    }).on('addpoint', function(e) {
+      if (e.point_type === 'waypoint') {
+        const name = (e.point.options.title || '').trim();
+        const desc = (e.point.options.desc || '').trim();
+
+        // Verberg technische afslag-punten van Locus Map zonder naam
+        if (!name) {
+          e.point.remove();
+          return;
+        }
+
+        e.point.bindPopup(`<strong>${name}</strong>${desc ? '<br>' + desc : ''}`);
+      }
+    }).addTo(map);
+
+    const btn = document.getElementById('gpsBtn');
+    let watchId = null;
+    let userMarker = null;
+    let isFollowing = false;
+    let lastLat = null;
+    let lastLng = null;
+    let lastHeading = 0;
+
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => deg * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function calculateBearing(lat1, lon1, lat2, lon2) {
+      const toRad = (deg) => deg * Math.PI / 180;
+      const toDeg = (rad) => rad * 180 / Math.PI;
+      const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+      const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+                Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function updateGps(pos) {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+
+      if (pos.coords.heading !== null && !isNaN(pos.coords.heading) && pos.coords.speed > 0.4) {
+        lastHeading = pos.coords.heading;
+      } else if (lastLat !== null && lastLng !== null) {
+        if (distanceMeters(lastLat, lastLng, lat, lng) >= 4) {
+          lastHeading = calculateBearing(lastLat, lastLng, lat, lng);
+        }
+      }
+
+      lastLat = lat;
+      lastLng = lng;
+
+      if (!userMarker) {
+        const arrowIcon = L.divIcon({
+          className: '',
+          html: `
+            <div class="gps-arrow-wrapper">
+              <div class="gps-ring"></div>
+              <svg id="gpsArrowSvg" class="gps-arrow" viewBox="0 0 24 24">
+                <polygon points="12,2 21,21 12,16.5 3,21" fill="#2563eb" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          `,
+          iconSize: [36, 36],
+          iconAnchor: [18, 18]
+        });
+        userMarker = L.marker([lat, lng], { icon: arrowIcon, zIndexOffset: 1000 }).addTo(map);
+      } else {
+        userMarker.setLatLng([lat, lng]);
+      }
+
+      const arrowEl = document.getElementById('gpsArrowSvg');
+      if (arrowEl) {
+        arrowEl.style.transform = `rotate(${Math.round(lastHeading)}deg)`;
+      }
+
+      if (isFollowing) {
+        map.panTo([lat, lng], { animate: true, duration: 0.4 });
+      }
+    }
+
+    map.on('dragstart', () => {
+      if (watchId !== null && isFollowing) {
+        isFollowing = false;
+        btn.classList.remove('following');
+        btn.classList.add('paused');
+      }
+    });
+
+    btn.addEventListener('click', () => {
+      if (watchId === null) {
+        btn.classList.add('searching');
+        isFollowing = true;
+
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const firstFix = btn.classList.contains('searching');
+            btn.classList.remove('searching');
+            if (isFollowing) {
+              btn.classList.add('following');
+            }
+            updateGps(pos);
+
+            if (firstFix) {
+              map.setView([pos.coords.latitude, pos.coords.longitude], 17);
+            }
+          },
+          (err) => {
+            alert('Geen satelliet-GPS fix: ' + err.message);
+            btn.classList.remove('searching', 'following', 'paused');
+            watchId = null;
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+          }
+        );
+      } else if (!isFollowing) {
+        isFollowing = true;
+        btn.classList.remove('paused');
+        btn.classList.add('following');
+        if (lastLat !== null && lastLng !== null) {
+          map.panTo([lastLat, lastLng], { animate: true });
+        }
+      } else {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        isFollowing = false;
+        btn.classList.remove('following', 'paused');
+        if (userMarker) {
+          map.removeLayer(userMarker);
+          userMarker = null;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
