@@ -186,6 +186,14 @@
       popupAnchor: [0, -14]
     });
 
+    // Richtingsymbolen die Locus Map automatisch toevoegt bij kruispunten
+    const turnSymbols = new Set([
+      'left', 'right', 'straight',
+      'left_slight', 'right_slight',
+      'left_sharp', 'right_sharp',
+      'u-turn', 'roundabout'
+    ]);
+
     new L.GPX('route.gpx', {
       async: true,
       polyline_options: {
@@ -207,15 +215,31 @@
     }).on('addpoint', function(e) {
       if (e.point_type === 'waypoint') {
         const name = (e.point.options.title || '').trim();
-        const desc = (e.point.options.desc || '').trim();
+        const sym = (e.point.options.sym || '').trim().toLowerCase();
 
-        // Verberg technische afslag-punten van Locus Map zonder naam
-        if (!name) {
+        // Verberg automatische afslag-aanwijzingen van Locus Map
+        if (!name || turnSymbols.has(sym) || turnSymbols.has(name.toLowerCase())) {
           e.point.remove();
           return;
         }
 
-        e.point.bindPopup(`<strong>${name}</strong>${desc ? '<br>' + desc : ''}`);
+        // Haal de <desc>-tekst uit de standaard popup-inhoud die leaflet-gpx al heeft opgebouwd
+        let desc = '';
+        if (e.point.getPopup()) {
+          const rawContent = e.point.getPopup().getContent() || '';
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = rawContent;
+          const fullText = tempDiv.innerText || tempDiv.textContent || '';
+          desc = fullText.replace(name, '').trim();
+        }
+
+        const formattedDesc = desc.replace(/\n/g, '<br>');
+        e.point.bindPopup(
+          `<div style="max-width: 240px; line-height: 1.45;">
+            <strong style="color: #B84A39; font-size: 15px;">${name}</strong>
+            ${formattedDesc ? `<p style="margin: 6px 0 0 0; font-size: 13.5px; color: #333;">${formattedDesc}</p>` : ''}
+          </div>`
+        );
       }
     }).addTo(map);
 
