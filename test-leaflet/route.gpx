@@ -4,6 +4,12 @@
     <name>Thuis</name>
     <desc>Mijn eigen huis</desc>
   </wpt>
+
+<wpt lat="52.8949280" lon="4.7476330">
+    <name>Bibliotheek Julianadorp</name>
+    <desc>De openbare bibliotheek aan het Keysers Plaet.</desc>
+    <sym>book-open</sym>
+  </wpt>
  
   <trk>
     <name>Testrondje</name>
