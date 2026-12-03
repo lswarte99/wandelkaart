@@ -31,14 +31,15 @@
       z-index: 1;
     }
 
-    .leaflet-control-zoom {
-      display: none;
+    .leaflet-control-zoom,
+    .leaflet-control-rotate {
+      display: none !important;
     }
 
-    /* POI-icoon stijl (alleen voor benoemde waypoints) */
+    /* Standaard en specifieke POI-iconen */
     .poi-marker {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       background-color: #B84A39;
       border: 2.5px solid #ffffff;
       border-radius: 50%;
@@ -50,6 +51,18 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .poi-marker.gebouw {
+      background-color: #991b1b;
+    }
+
+    .poi-marker.bankje {
+      background-color: #15803d;
+    }
+
+    .poi-marker.koffie {
+      background-color: #92400e;
     }
 
     /* GPS-navigatiepijl op echte kaartcoördinaten */
@@ -85,11 +98,18 @@
       100% { transform: scale(1.65); opacity: 0; }
     }
 
-    /* Vizier-knop rechtsonder */
-    .gps-btn {
+    /* Knoppen rechtsonder */
+    .controls {
       position: absolute;
       bottom: 24px;
       right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 1000;
+    }
+
+    .map-btn {
       width: 50px;
       height: 50px;
       background-color: #ffffff;
@@ -100,13 +120,12 @@
       justify-content: center;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
       cursor: pointer;
-      z-index: 1000;
       outline: none;
       transition: background-color 0.2s, border-color 0.2s;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .gps-btn svg {
+    .map-btn svg {
       width: 24px;
       height: 24px;
       stroke: #444444;
@@ -114,28 +133,30 @@
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
-      transition: stroke 0.2s;
+      transition: stroke 0.2s, transform 0.3s;
     }
 
-    .gps-btn.following {
+    .map-btn.active,
+    .map-btn.following {
       background-color: #fdf2f0;
       border-color: #B84A39;
     }
 
-    .gps-btn.following svg {
+    .map-btn.active svg,
+    .map-btn.following svg {
       stroke: #B84A39;
     }
 
-    .gps-btn.paused {
+    .map-btn.paused {
       background-color: #ffffff;
       border-color: #2563eb;
     }
 
-    .gps-btn.paused svg {
+    .map-btn.paused svg {
       stroke: #2563eb;
     }
 
-    .gps-btn.searching svg {
+    .map-btn.searching svg {
       opacity: 0.4;
       animation: pulse 1.2s infinite ease-in-out;
     }
@@ -151,26 +172,41 @@
 
   <div id="map"></div>
 
-  <!-- Symmetrisch 4-punts vizier -->
-  <button id="gpsBtn" class="gps-btn" title="Volg GPS-locatie" aria-label="Volg GPS-locatie">
-    <svg viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="7" />
-      <line x1="12" y1="1" x2="12" y2="5" />
-      <line x1="12" y1="19" x2="12" y2="23" />
-      <line x1="1" y1="12" x2="5" y2="12" />
-      <line x1="19" y1="12" x2="23" y2="12" />
-      <circle cx="12" cy="12" r="2" fill="#444444" stroke="none" />
-    </svg>
-  </button>
+  <div class="controls">
+    <!-- Kompas / kaartrotatie knop (Noord boven vs. Koers boven) -->
+    <button id="rotateBtn" class="map-btn active" title="Kaart meedraaien met looprichting" aria-label="Kaart meedraaien">
+      <svg id="compassIcon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <polygon points="12,5 15,12 12,19 9,12" fill="#B84A39" stroke="none" />
+      </svg>
+    </button>
+
+    <!-- Symmetrisch 4-punts vizier -->
+    <button id="gpsBtn" class="map-btn" title="Volg GPS-locatie" aria-label="Volg GPS-locatie">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7" />
+        <line x1="12" y1="1" x2="12" y2="5" />
+        <line x1="12" y1="19" x2="12" y2="23" />
+        <line x1="1" y1="12" x2="5" y2="12" />
+        <line x1="19" y1="12" x2="23" y2="12" />
+        <circle cx="12" cy="12" r="2" fill="#444444" stroke="none" />
+      </svg>
+    </button>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
 
   <script>
+    // Kaart met rotatie-ondersteuning (standaard koers-boven ingeschakeld)
     const map = L.map('map', {
       minZoom: 8,
       maxZoom: 19,
-      zoomControl: false
+      zoomControl: false,
+      rotate: true,
+      touchRotate: false,
+      bearing: 0
     }).setView([52.8935, 4.7455], 16);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -178,15 +214,58 @@
       attribution: '&copy; OpenStreetMap'
     }).addTo(map);
 
-    const poiIcon = L.divIcon({
-      className: '',
-      html: '<div class="poi-marker">i</div>',
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
-      popupAnchor: [0, -14]
-    });
+    // Iconen per type POI (<sym> in het GPX-bestand)
+    function createPoiIcon(sym) {
+      const s = (sym || '').toLowerCase();
+      if (s === 'gebouw' || s === 'building' || s === 'museum') {
+        return L.divIcon({
+          className: '',
+          html: `<div class="poi-marker gebouw" title="Gebouw">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                     <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                   </svg>
+                 </div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -15]
+        });
+      }
+      if (s === 'bankje' || s === 'bench' || s === 'rustpunt') {
+        return L.divIcon({
+          className: '',
+          html: `<div class="poi-marker bankje" title="Bankje">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                     <path d="M4 10h16M4 14h16M6 14v5M18 14v5M7 10V7h10v3"/>
+                   </svg>
+                 </div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -15]
+        });
+      }
+      if (s === 'koffie' || s === 'cafe' || s === 'horeca') {
+        return L.divIcon({
+          className: '',
+          html: `<div class="poi-marker koffie" title="Horeca">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                     <path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>
+                   </svg>
+                 </div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -15]
+        });
+      }
+      // Standaard informatie-icoon
+      return L.divIcon({
+        className: '',
+        html: '<div class="poi-marker">i</div>',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -15]
+      });
+    }
 
-    // Richtingsymbolen die Locus Map automatisch toevoegt bij kruispunten
     const turnSymbols = new Set([
       'left', 'right', 'straight',
       'left_slight', 'right_slight',
@@ -207,7 +286,7 @@
         endIconUrl: null,
         shadowUrl: null,
         wptIcons: {
-          '': poiIcon
+          '': createPoiIcon('')
         }
       }
     }).on('loaded', function(e) {
@@ -217,13 +296,14 @@
         const name = (e.point.options.title || '').trim();
         const sym = (e.point.options.sym || '').trim().toLowerCase();
 
-        // Verberg automatische afslag-aanwijzingen van Locus Map
         if (!name || turnSymbols.has(sym) || turnSymbols.has(name.toLowerCase())) {
           e.point.remove();
           return;
         }
 
-        // Haal de <desc>-tekst uit de standaard popup-inhoud die leaflet-gpx al heeft opgebouwd
+        // Pas het icoon aan op basis van <sym> in het GPX-bestand
+        e.point.setIcon(createPoiIcon(sym));
+
         let desc = '';
         if (e.point.getPopup()) {
           const rawContent = e.point.getPopup().getContent() || '';
@@ -244,9 +324,14 @@
     }).addTo(map);
 
     const btn = document.getElementById('gpsBtn');
+    const rotateBtn = document.getElementById('rotateBtn');
+    const compassIcon = document.getElementById('compassIcon');
+
     let watchId = null;
     let userMarker = null;
     let isFollowing = false;
+    let headingUp = true; // Kaart draait standaard mee met looprichting
+    let isZooming = false;
     let lastLat = null;
     let lastLng = null;
     let lastHeading = 0;
@@ -271,6 +356,32 @@
       return (toDeg(Math.atan2(y, x)) + 360) % 360;
     }
 
+    function applyOrientationAndPosition() {
+      if (lastLat === null || lastLng === null) return;
+
+      const arrowEl = document.getElementById('gpsArrowSvg');
+
+      if (headingUp && isFollowing) {
+        // Draai de kaart zodat de looprichting altijd boven staat
+        map.setBearing(-lastHeading);
+        compassIcon.style.transform = `rotate(${-Math.round(lastHeading)}deg)`;
+        if (arrowEl) {
+          arrowEl.style.transform = 'rotate(0deg)';
+        }
+      } else {
+        // Noord boven: kaart op 0 graden, pijl draait zelf
+        map.setBearing(0);
+        compassIcon.style.transform = 'rotate(0deg)';
+        if (arrowEl) {
+          arrowEl.style.transform = `rotate(${Math.round(lastHeading)}deg)`;
+        }
+      }
+
+      if (isFollowing && !isZooming) {
+        map.setView([lastLat, lastLng], map.getZoom(), { animate: true, duration: 0.35 });
+      }
+    }
+
     function updateGps(pos) {
       const lat = pos.coords.latitude;
       const lng = pos.coords.longitude;
@@ -278,7 +389,7 @@
       if (pos.coords.heading !== null && !isNaN(pos.coords.heading) && pos.coords.speed > 0.4) {
         lastHeading = pos.coords.heading;
       } else if (lastLat !== null && lastLng !== null) {
-        if (distanceMeters(lastLat, lastLng, lat, lng) >= 4) {
+        if (distanceMeters(lastLat, lastLng, lat, lng) >= 3) {
           lastHeading = calculateBearing(lastLat, lastLng, lat, lng);
         }
       }
@@ -305,24 +416,38 @@
         userMarker.setLatLng([lat, lng]);
       }
 
-      const arrowEl = document.getElementById('gpsArrowSvg');
-      if (arrowEl) {
-        arrowEl.style.transform = `rotate(${Math.round(lastHeading)}deg)`;
-      }
-
-      if (isFollowing) {
-        map.panTo([lat, lng], { animate: true, duration: 0.4 });
-      }
+      applyOrientationAndPosition();
     }
 
+    // Voorkom dat zoomen met twee vingers het volgen uitschakelt
+    map.on('zoomstart', () => {
+      isZooming = true;
+    });
+
+    map.on('zoomend', () => {
+      isZooming = false;
+      if (watchId !== null && isFollowing && lastLat !== null) {
+        map.setView([lastLat, lastLng], map.getZoom(), { animate: false });
+      }
+    });
+
+    // Pauzeer volgen alleen bij bewust slepen met één vinger (en niet tijdens zoomen)
     map.on('dragstart', () => {
-      if (watchId !== null && isFollowing) {
+      if (watchId !== null && isFollowing && !isZooming) {
         isFollowing = false;
         btn.classList.remove('following');
         btn.classList.add('paused');
       }
     });
 
+    // Wissel tussen "Kaart draait mee" en "Noord boven"
+    rotateBtn.addEventListener('click', () => {
+      headingUp = !headingUp;
+      rotateBtn.classList.toggle('active', headingUp);
+      applyOrientationAndPosition();
+    });
+
+    // Vizier-knop bediening
     btn.addEventListener('click', () => {
       if (watchId === null) {
         btn.classList.add('searching');
@@ -356,14 +481,14 @@
         isFollowing = true;
         btn.classList.remove('paused');
         btn.classList.add('following');
-        if (lastLat !== null && lastLng !== null) {
-          map.panTo([lastLat, lastLng], { animate: true });
-        }
+        applyOrientationAndPosition();
       } else {
         navigator.geolocation.clearWatch(watchId);
         watchId = null;
         isFollowing = false;
         btn.classList.remove('following', 'paused');
+        map.setBearing(0);
+        compassIcon.style.transform = 'rotate(0deg)';
         if (userMarker) {
           map.removeLayer(userMarker);
           userMarker = null;
