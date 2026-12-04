@@ -1,1 +1,20 @@
-
+{
+  "name": "Signac Wandeling Rotterdam",
+  "short_name": "Signac R'dam",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2efe9",
+  "theme_color": "#B84A39",
+  "icons": [
+    {
+      "src": "../icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
