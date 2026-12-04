@@ -1,18 +1,20 @@
 {
   "name": "Dudok in Hilversum",
   "short_name": "Dudok",
-  "description": "Architectuurwandeling langs Dudok-gebouwen in Hilversum",
-  "start_url": "/wandelkaart/dudok/",
-  "scope": "/wandelkaart/dudok/",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#B84A39",
+  "background_color": "#f2efe9",
   "theme_color": "#B84A39",
   "icons": [
     {
-      "src": "dudok.png",
+      "src": "../hub-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../hub-icon.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
