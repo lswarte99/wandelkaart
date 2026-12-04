@@ -1,1 +1,214 @@
-
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Wandelkaart Rotterdam">
+  <wpt lat="51.917343" lon="4.472637">
+    <name>Tramhuis</name>
+    <desc>Welkom bij Tramhuis. Dit wachthuisje voor trampassagiers werd gebouwd in 1914, slechts 8 jaar na Signacs laatste bezoek aan Rotterdam. Nu is het de kiosk voor stadswandelingen.</desc>
+    <sym>tram-front</sym>
+  </wpt>
+  <wpt lat="51.918253" lon="4.471800">
+    <name>L'Homme qui marche</name>
+    <desc>Dit beeld van Auguste Rodin dateert uit 1907. Rodin en Signac kwamen uit hetzelfde Parijse kunstklimaat, waarin ze radicaal braken met de academische traditie. Beiden waren lid van de progressieve Brusselse kunstenaarsgroep Les Vingt.</desc>
+    <sym>palette</sym>
+  </wpt>
+  <wpt lat="51.916023" lon="4.473431">
+    <name>The Individual Parallel</name>
+    <desc>'s Avonds gloeit op de gevel van dit hotel een raster van stippen op: een kunstwerk van Willem Oorebeek uit 2014. Net als Signac bouwt hij zijn beeld op uit losse punten: niet in verf, maar in lichtreflecterend composiet.</desc>
+    <sym>palette</sym>
+  </wpt>
+  <wpt lat="51.914004" lon="4.471242">
+    <name>Depot Boijmans Van Beuningen</name>
+    <desc>Dit is de plek waar Signacs Le port de Rotterdam normaal wordt bewaard. Buiten gaat bij het vallen van de avond een lichtkunstwerk van Pipilotti Rist aan. Net als bij Signac is dit een spel met kleur, beweging, stippen en licht, maar dan ruim een eeuw later.</desc>
+    <sym>palette</sym>
+  </wpt>
+  <wpt lat="51.910781" lon="4.473479">
+    <name>Kunsthal Rotterdam</name>
+    <desc>Welkom bij Kunsthal Rotterdam. Tot en met 28 februari 2027 ervaar je hier een indrukwekkend overzicht van Paul Signac, de meester van het neo-impressionisme.</desc>
+    <sym>palette</sym>
+  </wpt>
+  <wpt lat="51.907250" lon="4.470835">
+    <name>Het Park</name>
+    <desc>Hier ligt het Park, in 1852 aangelegd door de tuinarchitect Jan David Zocher in Engelse landschapsstijl. Toen Signac in 1906 Rotterdam bezocht, was dit een geliefde plek voor gegoede Rotterdammers om te flaneren.</desc>
+    <sym>trees</sym>
+  </wpt>
+  <wpt lat="51.908346" lon="4.478549">
+    <name>Veerhaven</name>
+    <desc>Hier liggen historische schepen zij aan zij met statige huizen en kantoren, ooit gebouwd voor 'havenbaronnen'. Dit gebied oogt nu door de goed bewaarde gebouwen nog steeds hetzelfde als toen Signac in Rotterdam rondwandelde.</desc>
+    <sym>anchor</sym>
+  </wpt>
+  <wpt lat="51.907551" lon="4.480523">
+    <name>Uitzicht op Hotel New York</name>
+    <desc>Kijk naar de overkant van het water. Het gebouw met het groene koepeldak is Hotel New York, in 1901 gebouwd als hoofdkantoor van de Holland-Amerika Lijn. Zou Signac hier een schip met emigranten naar Amerika hebben zien vertrekken?</desc>
+    <sym>binoculars</sym>
+  </wpt>
+  <wpt lat="51.909603" lon="4.482363">
+    <name>Voormalig Hotel Victoria</name>
+    <desc>Hier aan het Willemsplein stond Hotel Victoria, waar Signac in 1906 logeerde. "Vanuit mijn raam! Wat een bedrijvigheid! Ben enthousiast, maar verbijsterd," schreef hij op een ansichtkaart. Zijn schetsen van het uitzicht over de Maas werkte hij later uit in Saint-Tropez. Het hotel ging verloren bij het bombardement van 1940.</desc>
+    <sym>bed-double</sym>
+  </wpt>
+  <wpt lat="51.913975" lon="4.482749">
+    <name>Schepen in de Leuvehaven</name>
+    <desc>Tussen de historische schepen van het Maritiem Museum herken je hier types die ook op Signacs schilderij Le port de Rotterdam te zien zijn. Zoek bijvoorbeeld de stoomsleepboten Volharding, Hugo en Maashaven, met hun kenmerkende schoorstenen.</desc>
+    <sym>ship</sym>
+  </wpt>
+  <wpt lat="51.917039" lon="4.483575">
+    <name>Het uitzicht van Jan Toorop</name>
+    <desc>Voordat Signac hier kwam, leefden zijn ideeën al onder kunstenaars. De Nederlandse schilder Jan Toorop leerde zijn werk in de jaren 1880 kennen via Les Vingt in Brussel en bracht het neo-impressionisme naar Nederland. In 1891 had Toorop een spraakmakende expositie bij Kunsthandel Oldenzeel, die hier aan de Leuvehaven zat. Hij maakte een tekening van deze haven in 1898, vermoedelijk vanuit het raam van de kunsthandel.</desc>
+    <sym>palette</sym>
+  </wpt>
+  <wpt lat="51.917492" lon="4.486504">
+    <name>Wijnhaven</name>
+    <desc>De Wijnhaven, gegraven in 1613, dankt haar naam aan de wijnhandel die ooit hier floreerde. In Signacs tijd was dit een bedrijvige handelsbuurt vol pakhuizen.</desc>
+    <sym>anchor</sym>
+  </wpt>
+  <wpt lat="51.918306" lon="4.492244">
+    <name>Witte Huis</name>
+    <desc>Het Witte Huis, voltooid in 1898, was destijds het hoogste kantoorgebouw van Europa en Nederlands eerste wolkenkrabber. Toen Signac hier was, torende dit gebouw dus boven de stad uit, een technisch wonder.</desc>
+    <sym>landmark</sym>
+  </wpt>
+  <wpt lat="51.916949" lon="4.491874">
+    <name>Noordelijke opgang oude Willemsbrug (1878)</name>
+    <desc>Dit natuurstenen en bakstenen landhoofd is een tastbaar overblijfsel van de oorspronkelijke Willemsbrug uit 1878, die Paul Signac in 1906 nog op doek vastlegde. Na de komst van de huidige rode kabelbrug in 1981 verdwenen de ijzeren bogen uit het rivierbeeld, maar deze oude opgang bleef behouden als monument van de Strijd om de Maasbruggen in mei 1940 — én als herinnering aan talloze ritten van Noord naar Zuid, via het Noordereiland en de Koninginnebrug richting De Kuip.</desc>
+    <sym>landmark</sym>
+  </wpt>
+  <wpt lat="51.918074" lon="4.494095">
+    <name>Willemsbrug</name>
+    <desc>Deze kabelbrug uit 1981 staat niet op Signacs schilderij. Hij schilderde haar voorganger, de oude Willemsbrug, en de spoorbrug: destijds de enige twee verbindingen over de Maas.</desc>
+    <sym>git-commit-horizontal</sym>
+  </wpt>
+  <trk>
+    <name>In het spoor van Paul Signac — Rotterdam</name>
+    <trkseg>
+      <trkpt lat="51.917306" lon="4.472597"/>
+      <trkpt lat="51.91726" lon="4.472643"/>
+      <trkpt lat="51.917273" lon="4.472713"/>
+      <trkpt lat="51.917294" lon="4.472726"/>
+      <trkpt lat="51.917243" lon="4.472745"/>
+      <trkpt lat="51.917264" lon="4.472901"/>
+      <trkpt lat="51.917156" lon="4.472953"/>
+      <trkpt lat="51.917162" lon="4.472981"/>
+      <trkpt lat="51.917043" lon="4.473072"/>
+      <trkpt lat="51.916939" lon="4.472728"/>
+      <trkpt lat="51.91649" lon="4.473197"/>
+      <trkpt lat="51.916367" lon="4.473181"/>
+      <trkpt lat="51.91614" lon="4.473416"/>
+      <trkpt lat="51.915907" lon="4.472514"/>
+      <trkpt lat="51.915747" lon="4.472033"/>
+      <trkpt lat="51.915642" lon="4.472032"/>
+      <trkpt lat="51.914584" lon="4.471929"/>
+      <trkpt lat="51.914358" lon="4.472066"/>
+      <trkpt lat="51.914354" lon="4.472069"/>
+      <trkpt lat="51.914322" lon="4.472088"/>
+      <trkpt lat="51.914276" lon="4.471894"/>
+      <trkpt lat="51.912976" lon="4.472705"/>
+      <trkpt lat="51.912435" lon="4.473012"/>
+      <trkpt lat="51.911245" lon="4.473734"/>
+      <trkpt lat="51.910954" lon="4.474188"/>
+      <trkpt lat="51.910918" lon="4.474204"/>
+      <trkpt lat="51.910877" lon="4.474258"/>
+      <trkpt lat="51.910839" lon="4.474366"/>
+      <trkpt lat="51.910805" lon="4.474188"/>
+      <trkpt lat="51.910643" lon="4.473452"/>
+      <trkpt lat="51.910464" lon="4.472917"/>
+      <trkpt lat="51.910433" lon="4.472932"/>
+      <trkpt lat="51.9099" lon="4.471583"/>
+      <trkpt lat="51.909851" lon="4.471618"/>
+      <trkpt lat="51.909674" lon="4.471045"/>
+      <trkpt lat="51.90974" lon="4.471023"/>
+      <trkpt lat="51.909674" lon="4.471045"/>
+      <trkpt lat="51.909475" lon="4.471208"/>
+      <trkpt lat="51.909535" lon="4.4714"/>
+      <trkpt lat="51.909398" lon="4.471517"/>
+      <trkpt lat="51.909336" lon="4.471648"/>
+      <trkpt lat="51.909286" lon="4.471708"/>
+      <trkpt lat="51.909197" lon="4.471601"/>
+      <trkpt lat="51.908959" lon="4.471055"/>
+      <trkpt lat="51.908756" lon="4.470468"/>
+      <trkpt lat="51.908694" lon="4.470533"/>
+      <trkpt lat="51.908626" lon="4.470558"/>
+      <trkpt lat="51.908503" lon="4.470592"/>
+      <trkpt lat="51.908332" lon="4.470592"/>
+      <trkpt lat="51.908128" lon="4.470579"/>
+      <trkpt lat="51.908003" lon="4.470607"/>
+      <trkpt lat="51.90766" lon="4.470834"/>
+      <trkpt lat="51.907536" lon="4.470968"/>
+      <trkpt lat="51.90732" lon="4.47138"/>
+      <trkpt lat="51.907279" lon="4.471512"/>
+      <trkpt lat="51.907247" lon="4.471612"/>
+      <trkpt lat="51.907507" lon="4.472877"/>
+      <trkpt lat="51.907528" lon="4.472948"/>
+      <trkpt lat="51.907669" lon="4.473617"/>
+      <trkpt lat="51.9085" lon="4.4775"/>
+      <trkpt lat="51.908354" lon="4.477639"/>
+      <trkpt lat="51.908271" lon="4.477766"/>
+      <trkpt lat="51.908286" lon="4.477812"/>
+      <trkpt lat="51.90862" lon="4.478821"/>
+      <trkpt lat="51.908634" lon="4.479008"/>
+      <trkpt lat="51.908119" lon="4.479294"/>
+      <trkpt lat="51.908209" lon="4.479782"/>
+      <trkpt lat="51.908198" lon="4.479861"/>
+      <trkpt lat="51.908169" lon="4.47992"/>
+      <trkpt lat="51.907799" lon="4.480133"/>
+      <trkpt lat="51.907698" lon="4.480116"/>
+      <trkpt lat="51.907678" lon="4.480285"/>
+      <trkpt lat="51.907687" lon="4.480435"/>
+      <trkpt lat="51.90772" lon="4.480526"/>
+      <trkpt lat="51.907832" lon="4.480669"/>
+      <trkpt lat="51.908674" lon="4.481607"/>
+      <trkpt lat="51.909419" lon="4.482485"/>
+      <trkpt lat="51.909545" lon="4.482627"/>
+      <trkpt lat="51.909566" lon="4.482623"/>
+      <trkpt lat="51.909614" lon="4.482614"/>
+      <trkpt lat="51.910021" lon="4.482239"/>
+      <trkpt lat="51.909971" lon="4.482281"/>
+      <trkpt lat="51.910077" lon="4.482971"/>
+      <trkpt lat="51.910296" lon="4.483292"/>
+      <trkpt lat="51.910666" lon="4.483291"/>
+      <trkpt lat="51.910755" lon="4.483277"/>
+      <trkpt lat="51.910836" lon="4.48315"/>
+      <trkpt lat="51.910855" lon="4.483009"/>
+      <trkpt lat="51.911057" lon="4.482851"/>
+      <trkpt lat="51.911661" lon="4.48266"/>
+      <trkpt lat="51.912118" lon="4.482547"/>
+      <trkpt lat="51.912195" lon="4.482589"/>
+      <trkpt lat="51.912281" lon="4.482581"/>
+      <trkpt lat="51.912485" lon="4.48251"/>
+      <trkpt lat="51.912539" lon="4.482463"/>
+      <trkpt lat="51.91251" lon="4.482981"/>
+      <trkpt lat="51.912702" lon="4.482921"/>
+      <trkpt lat="51.912794" lon="4.482883"/>
+      <trkpt lat="51.913133" lon="4.482743"/>
+      <trkpt lat="51.913686" lon="4.482642"/>
+      <trkpt lat="51.913958" lon="4.482558"/>
+      <trkpt lat="51.915562" lon="4.482466"/>
+      <trkpt lat="51.91636" lon="4.482468"/>
+      <trkpt lat="51.916424" lon="4.482473"/>
+      <trkpt lat="51.916453" lon="4.482589"/>
+      <trkpt lat="51.916908" lon="4.483574"/>
+      <trkpt lat="51.916928" lon="4.483676"/>
+      <trkpt lat="51.916915" lon="4.483608"/>
+      <trkpt lat="51.916937" lon="4.483597"/>
+      <trkpt lat="51.916955" lon="4.483685"/>
+      <trkpt lat="51.916993" lon="4.483873"/>
+      <trkpt lat="51.917093" lon="4.483814"/>
+      <trkpt lat="51.917099" lon="4.483846"/>
+      <trkpt lat="51.917916" lon="4.487795"/>
+      <trkpt lat="51.918184" lon="4.489248"/>
+      <trkpt lat="51.918187" lon="4.489504"/>
+      <trkpt lat="51.91817" lon="4.489719"/>
+      <trkpt lat="51.918197" lon="4.48991"/>
+      <trkpt lat="51.918358" lon="4.490251"/>
+      <trkpt lat="51.918743" lon="4.49207"/>
+      <trkpt lat="51.918749" lon="4.492168"/>
+      <trkpt lat="51.918568" lon="4.492363"/>
+      <trkpt lat="51.918341" lon="4.492611"/>
+      <trkpt lat="51.918197" lon="4.492758"/>
+      <trkpt lat="51.918261" lon="4.492961"/>
+      <trkpt lat="51.918226" lon="4.492994"/>
+      <trkpt lat="51.918256" lon="4.493084"/>
+      <trkpt lat="51.918208" lon="4.493132"/>
+      <trkpt lat="51.918328" lon="4.493445"/>
+      <trkpt lat="51.917994" lon="4.493794"/>
+      <trkpt lat="51.917988" lon="4.493781"/>
+    </trkseg>
+  </trk>
+</gpx>
