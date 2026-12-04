@@ -1,1 +1,188 @@
+* {
+  box-sizing: border-box;
+}
 
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #f2efe9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.leaflet-control-zoom,
+.leaflet-control-rotate {
+  display: none !important;
+}
+
+/* Afstands- en statuslabel linksboven */
+.route-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1000;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid rgba(0, 0, 0, 0.14);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1f2937;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.route-hud .gps-warn {
+  color: #b45309;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* Schaalbalk linksonder netjes opmaken */
+.leaflet-control-scale {
+  margin-left: 14px !important;
+  margin-bottom: 24px !important;
+}
+
+.leaflet-control-scale-line {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: #374151 !important;
+  color: #111827 !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+  padding: 2px 6px !important;
+}
+
+/* Moderne POI-marker met Lucide vector-icoon */
+.poi-marker {
+  width: 32px;
+  height: 32px;
+  background-color: #B84A39;
+  border: 2.5px solid #ffffff;
+  border-radius: 50%;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.poi-marker svg {
+  width: 17px;
+  height: 17px;
+  stroke: #ffffff;
+  stroke-width: 2.2;
+}
+
+/* GPS-navigatiepijl op echte kaartcoördinaten */
+.gps-arrow-wrapper {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gps-ring {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(37, 99, 235, 0.25);
+  animation: pulse-ring 2s infinite ease-out;
+}
+
+.gps-arrow {
+  width: 28px;
+  height: 28px;
+  transform: rotate(0deg);
+  transition: transform 0.25s ease-out;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  z-index: 2;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.75); opacity: 0.85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* Knoppen rechtsonder */
+.controls {
+  position: absolute;
+  bottom: 24px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 1000;
+}
+
+.map-btn {
+  width: 50px;
+  height: 50px;
+  background-color: #ffffff;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke: #444444;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.2s, transform 0.3s;
+}
+
+.map-btn.active,
+.map-btn.following {
+  background-color: #fdf2f0;
+  border-color: #B84A39;
+}
+
+.map-btn.active svg,
+.map-btn.following svg {
+  stroke: #B84A39;
+}
+
+.map-btn.paused {
+  background-color: #ffffff;
+  border-color: #2563eb;
+}
+
+.map-btn.paused svg {
+  stroke: #2563eb;
+}
+
+.map-btn.searching svg {
+  opacity: 0.4;
+  animation: pulse 1.2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.9); opacity: 0.3; }
+  50% { transform: scale(1.08); opacity: 0.8; }
+  100% { transform: scale(0.9); opacity: 0.3; }
+}
