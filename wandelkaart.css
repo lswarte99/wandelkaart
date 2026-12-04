@@ -186,3 +186,7 @@ html, body {
   50% { transform: scale(1.08); opacity: 0.8; }
   100% { transform: scale(0.9); opacity: 0.3; }
 }
+
+.leaflet-marker-icon {
+  font-size: 0 !important;
+}
