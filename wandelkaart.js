@@ -186,8 +186,9 @@
           return;
         }
 
-        const marker = L.marker([lat, lon], {
-          icon: createPoiIcon(sym)
+const marker = L.marker([lat, lon], {
+          icon: createPoiIcon(sym),
+          alt: ''
         }).addTo(map);
 
         const formattedDesc = desc.replace(/\n/g, '<br>');
