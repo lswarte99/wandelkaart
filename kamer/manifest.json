@@ -1,0 +1,20 @@
+{
+  "name": "Een kamer voor jezelf",
+  "short_name": "Kamer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2efe9",
+  "theme_color": "#b91c1c",
+  "icons": [
+    {
+      "src": "../hub-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../hub-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
