@@ -1,4 +1,61 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hanzestedenpad — Doesburg naar Kampen</title>
 
+  <link rel="manifest" href="manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#7c3aed" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="../wandelkaart.css" />
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <div class="route-hud">
+    <span id="hudText">Route laden...</span>
+    <span id="hudWarn" class="gps-warn"></span>
+  </div>
+
+  <div class="controls">
+    <button id="rotateBtn" class="map-btn active" title="Kaart meedraaien met looprichting" aria-label="Kaart meedraaien">
+      <svg id="compassIcon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <polygon points="12,5 15,12 12,19 9,12" fill="#B84A39" stroke="none" />
+      </svg>
+    </button>
+
+    <button id="gpsBtn" class="map-btn" title="Volg GPS-locatie" aria-label="Volg GPS-locatie">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7" />
+        <line x1="12" y1="1" x2="12" y2="5" />
+        <line x1="12" y1="19" x2="12" y2="23" />
+        <line x1="1" y1="12" x2="5" y2="12" />
+        <line x1="19" y1="12" x2="23" y2="12" />
+        <circle cx="12" cy="12" r="2" fill="#444444" stroke="none" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    window.WANDELKAART_CONFIG = {
+      gpxFile: 'route.gpx',
+      lineColor: '#7c3aed',
+      center: [52.285, 6.085],
+      zoom: 10
+    };
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../wandelkaart.js"></script>
+</body>
+</html>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
