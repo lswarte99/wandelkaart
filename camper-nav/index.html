@@ -9,11 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#18181b" />
 
-  <link rel="manifest" href="manifest.json?v=14" />
-  <link rel="icon" type="image/png" sizes="512x512" href="camper-nav.png?v=14" />
-  <link rel="apple-touch-icon" href="camper-nav.png?v=14" />
+  <link rel="manifest" href="manifest.json?v=15" />
+  <link rel="icon" type="image/png" sizes="512x512" href="camper-nav.png?v=15" />
+  <link rel="apple-touch-icon" href="camper-nav.png?v=15" />
 
-  <!-- MapLibre GL JS (3D Vectorkaart Engine) -->
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
@@ -700,27 +699,24 @@
   </div>
 
   <script>
-    function isNightAtCoords(lat, lng) {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      const dayOfYear = Math.floor((now - start) / 86400000);
-      const rad = Math.PI / 180;
-      const decl = 23.44 * Math.sin(rad * (360 / 365) * (dayOfYear - 81));
-      const cosH = (Math.cos(rad * 90.833) - Math.sin(rad * lat) * Math.sin(rad * decl)) /
-                   (Math.cos(rad * lat) * Math.cos(rad * decl));
+    const DEFAULT_FAVS = [
+      { naam: "Thuis (Julianadorp)", lat: 52.8932060, lon: 4.7431722 },
+      { naam: "Ouders", lat: 52.9314735, lon: 4.7760308 },
+      { naam: "Lijun", lat: 52.9581313, lon: 4.7660666 },
+      { naam: "Jan Willem", lat: 52.0727158, lon: 5.2641432 },
+      { naam: "Winkelcentrum de Riepel", lat: 52.898448, lon: 4.756082 },
+      { naam: "Museum Het Schip (Amsterdam)", lat: 52.3904885, lon: 4.8737264 }
+    ];
 
-      if (cosH > 1) return true;
-      if (cosH < -1) return false;
+    const favList = document.getElementById('favList');
+    const saveFavBtn = document.getElementById('saveFavBtn');
+    const starIcon = document.getElementById('starIcon');
+    const searchInput = document.getElementById('searchInput');
+    const clearInputBtn = document.getElementById('clearInputBtn');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchResults = document.getElementById('searchResults');
 
-      const H = Math.acos(cosH) / rad / 15;
-      const solarNoonUTC = 12 - (lng / 15);
-      const sunriseUTC = solarNoonUTC - H;
-      const sunsetUTC = solarNoonUTC + H;
-      const currentUTC = now.getUTCHours() + now.getUTCMinutes() / 60;
-
-      return (currentUTC < sunriseUTC || currentUTC > sunsetUTC);
-    }
-
+    let favorites = [];
     let userCoords = [4.7431722, 52.8932060];
     let userMarker = null;
     let destCoords = null;
@@ -740,1033 +736,180 @@
     const announcedWarnings = new Set();
     let lastManeuverBeepTime = 0;
 
-    let currentDarkState = isNightAtCoords(userCoords[1], userCoords[0]);
-    const STYLES = {
-      light: 'https://tiles.openfreemap.org/styles/bright',
-      dark: 'https://tiles.openfreemap.org/styles/dark'
-    };
-
-    const map = new maplibregl.Map({
-      container: 'map',
-      style: currentDarkState ? STYLES.dark : STYLES.light,
-      center: userCoords,
-      zoom: 12,
-      pitch: 0,
-      bearing: 0,
-      attributionControl: false
-    });
-
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-
-    map.once('load', () => {
-      const attribEl = document.querySelector('.maplibregl-ctrl-attrib');
-      const attribBtn = document.querySelector('.maplibregl-ctrl-attrib-button');
-      if (attribEl && attribBtn) {
-        attribEl.classList.remove('maplibregl-compact-show');
-        attribBtn.addEventListener('click', () => attribEl.classList.toggle('user-opened'));
-      }
-    });
-
-    function setupMapLayers() {
-      const layers = map.getStyle().layers;
-      let labelLayerId;
-      for (let i = 0; i < layers.length; i++) {
-        if (layers[i].type === 'symbol' && layers[i].layout['text-field']) {
-          labelLayerId = layers[i].id;
-          break;
-        }
-      }
-
-      if (map.getSource('openmaptiles') && !map.getLayer('3d-buildings')) {
-        map.addLayer({
-          'id': '3d-buildings',
-          'source': 'openmaptiles',
-          'source-layer': 'building',
-          'type': 'fill-extrusion',
-          'minzoom': 14,
-          'paint': {
-            'fill-extrusion-color': currentDarkState ? '#27272a' : '#cbd5e1',
-            'fill-extrusion-height': ['get', 'render_height'],
-            'fill-extrusion-base': ['get', 'render_min_height'],
-            'fill-extrusion-opacity': 0.8
-          }
-        }, labelLayerId);
-      }
-
-      if (lastRouteGeoJson) {
-        drawRouteOnMap(lastRouteGeoJson);
-      }
-    }
-
-    function updateAutoTheme() {
-      const shouldBeDark = isNightAtCoords(userCoords[1], userCoords[0]);
-      document.body.classList.toggle('dark-mode', shouldBeDark);
-
-      if (shouldBeDark !== currentDarkState) {
-        currentDarkState = shouldBeDark;
-        map.setStyle(currentDarkState ? STYLES.dark : STYLES.light);
-        map.once('styledata', setupMapLayers);
-      }
-    }
-
-    document.body.classList.toggle('dark-mode', currentDarkState);
-    setInterval(updateAutoTheme, 60000);
-
-    map.on('load', () => {
-      setupMapLayers();
-      fetchChargersSilently(true);
-      loadFavorites();
-    });
-
-    let audioMode = 'beeps';
-    const audioBtn = document.getElementById('audioBtn');
-    let audioCtx = null;
-
-    const AUDIO_ICONS = {
-      beeps: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>`,
-      voice: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-      </svg>`,
-      mute: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
-      </svg>`
-    };
-
-    function renderAudioIcon() {
-      audioBtn.innerHTML = AUDIO_ICONS[audioMode];
-      audioBtn.classList.toggle('muted', audioMode === 'mute');
-    }
-    renderAudioIcon();
-
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function playBeeps(count) {
-      if (audioMode !== 'beeps') return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      for (let i = 0; i < count; i++) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(count === 3 ? 980 : 740, now + i * 0.24);
-        gain.gain.setValueAtTime(0.65, now + i * 0.24);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.24 + 0.17);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.24);
-        osc.stop(now + i * 0.24 + 0.18);
-      }
-    }
-
-    function playSpeedWarningTone() {
-      if (audioMode === 'mute') return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      for (let i = 0; i < 2; i++) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now + i * 0.18);
-        gain.gain.setValueAtTime(0.45, now + i * 0.18);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.13);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.18);
-        osc.stop(now + i * 0.18 + 0.14);
-      }
-    }
-
-    function speakText(text) {
-      if (audioMode !== 'voice' || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'nl-NL';
-      const voices = window.speechSynthesis.getVoices();
-      const nlVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('nl'));
-      if (nlVoice) utter.voice = nlVoice;
-      window.speechSynthesis.speak(utter);
-    }
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-    }
-
-    audioBtn.addEventListener('click', () => {
-      initAudio();
-      if (audioMode === 'beeps') {
-        audioMode = 'voice';
-        renderAudioIcon();
-        speakText('Spraakbegeleiding aan');
-      } else if (audioMode === 'voice') {
-        audioMode = 'mute';
-        renderAudioIcon();
-      } else {
-        audioMode = 'beeps';
-        renderAudioIcon();
-        playBeeps(1);
-      }
-    });
-
-    function distanceMeters(c1, c2) {
-      const R = 6371000;
-      const toRad = d => d * Math.PI / 180;
-      const dLat = toRad(c2[1] - c1[1]);
-      const dLon = toRad(c2[0] - c1[0]);
-      const a = Math.sin(dLat / 2) ** 2 +
-                Math.cos(toRad(c1[1])) * Math.cos(toRad(c2[1])) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    const speedSign = document.getElementById('speedSign');
-    let currentSpeedLimit = null;
-    let lastOverspeedBeepTime = 0;
-
-    function updateMaxSpeedFromRoute() {
-      if (!isNavigating || !userCoords || !routeSpeedSegments.length) {
-        currentSpeedLimit = null;
-        speedSign.classList.remove('has-speed', 'overspeed');
-        return;
-      }
-
-      let nearestSeg = null;
-      let minD = Infinity;
-      for (let i = 0; i < routeSpeedSegments.length; i++) {
-        const d = distanceMeters(userCoords, routeSpeedSegments[i].coord);
-        if (d < minD) {
-          minD = d;
-          nearestSeg = routeSpeedSegments[i];
-        }
-      }
-
-      if (nearestSeg && minD <= 45 && nearestSeg.speed && nearestSeg.speed >= 15 && nearestSeg.speed <= 130) {
-        currentSpeedLimit = nearestSeg.speed;
-        speedSign.textContent = nearestSeg.speed;
-        speedSign.classList.add('has-speed');
-      } else {
-        currentSpeedLimit = null;
-        speedSign.classList.remove('has-speed', 'overspeed');
-      }
-    }
-
-    function checkSpeedLimit(speedMetersPerSec) {
-      if (!isNavigating || !currentSpeedLimit || speedMetersPerSec === null || isNaN(speedMetersPerSec)) {
-        speedSign.classList.remove('overspeed');
-        return;
-      }
-      const kmh = speedMetersPerSec * 3.6;
-      if (kmh > currentSpeedLimit + 5) {
-        speedSign.classList.add('overspeed');
-        if (Date.now() - lastOverspeedBeepTime > 30000) {
-          lastOverspeedBeepTime = Date.now();
-          playSpeedWarningTone();
-        }
-      } else {
-        speedSign.classList.remove('overspeed');
-      }
-    }
-
-    async function requestWakeLock() {
+    function buildFavoritesList(fileFavs) {
+      let localFavs = [];
       try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener('release', () => {
-            if (isNavigating && document.visibilityState === 'visible') {
-              requestWakeLock();
-            }
+        localFavs = JSON.parse(localStorage.getItem('camper_nav_favs') || '[]');
+      } catch (e) {}
+
+      const baseFavs = (Array.isArray(fileFavs) && fileFavs.length) ? fileFavs : DEFAULT_FAVS;
+      favorites = [
+        ...baseFavs.map(f => ({ ...f, fromFile: true })),
+        ...localFavs.map(f => ({ ...f, fromFile: false }))
+      ];
+      renderFavorites();
+    }
+
+    function renderFavorites() {
+      if (!favList) return;
+      favList.innerHTML = '';
+
+      if (!favorites.length) {
+        favList.innerHTML = '<div class="dropdown-item" style="color:#71717a;">Nog geen favorieten beschikbaar</div>';
+        return;
+      }
+
+      favorites.forEach((fav) => {
+        const div = document.createElement('div');
+        div.className = 'dropdown-item';
+
+        const left = document.createElement('div');
+        left.className = 'fav-row-left';
+        left.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>${fav.naam}</span>`;
+        left.addEventListener('click', () => {
+          favList.style.display = 'none';
+          searchInput.value = fav.naam;
+          updateClearButton();
+          selectDestination(fav.lon, fav.lat, fav.naam);
+        });
+        div.appendChild(left);
+
+        if (!fav.fromFile) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'del-fav-btn';
+          del.textContent = '✕';
+          del.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const localFavs = JSON.parse(localStorage.getItem('camper_nav_favs') || '[]');
+            const updated = localFavs.filter(lf => lf.naam !== fav.naam);
+            localStorage.setItem('camper_nav_favs', JSON.stringify(updated));
+            loadFavorites();
           });
+          div.appendChild(del);
+        }
+
+        favList.appendChild(div);
+      });
+    }
+
+    async function loadFavorites() {
+      buildFavoritesList(DEFAULT_FAVS);
+      try {
+        const res = await fetch('favorieten.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const parsed = await res.json();
+          if (Array.isArray(parsed) && parsed.length) {
+            buildFavoritesList(parsed);
+          }
         }
       } catch (e) {}
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (isNavigating && document.visibilityState === 'visible') {
-        requestWakeLock();
+    function updateClearButton() {
+      clearInputBtn.style.display = searchInput.value.length > 0 ? 'block' : 'none';
+    }
+
+    function showFavoritesDropdown() {
+      if (!favorites.length) {
+        buildFavoritesList(DEFAULT_FAVS);
+      }
+      searchResults.style.display = 'none';
+      favList.style.display = 'block';
+    }
+
+    searchInput.addEventListener('focus', () => {
+      updateClearButton();
+      if (!searchInput.value.trim()) {
+        showFavoritesDropdown();
       }
     });
 
-    const gpsBtn = document.getElementById('gpsBtn');
+    searchInput.addEventListener('click', () => {
+      updateClearButton();
+      if (!searchInput.value.trim()) {
+        showFavoritesDropdown();
+      }
+    });
 
-    function getNavPadding() {
-      const topPad = Math.round(window.innerHeight * 0.48);
-      return { top: topPad, bottom: 0, left: 0, right: 0 };
-    }
-
-    function updateUserPosition(pos) {
-      const lng = pos.coords.longitude;
-      const lat = pos.coords.latitude;
-      const heading = pos.coords.heading;
-      const speed = pos.coords.speed;
-      userCoords = [lng, lat];
-
-      if (!userMarker) {
-        const el = document.createElement('div');
-        el.className = 'gps-puck';
-        userMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map' })
-          .setLngLat(userCoords)
-          .addTo(map);
+    searchInput.addEventListener('input', () => {
+      updateClearButton();
+      if (!searchInput.value.trim()) {
+        showFavoritesDropdown();
       } else {
-        userMarker.setLngLat(userCoords);
+        favList.style.display = 'none';
       }
+    });
 
-      if (heading !== null && !isNaN(heading)) {
-        userMarker.setRotation(heading);
+    clearInputBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      updateClearButton();
+      showFavoritesDropdown();
+      searchInput.focus();
+    });
+
+    async function performSearch() {
+      const q = searchInput.value.trim();
+      if (!q) {
+        showFavoritesDropdown();
+        return;
       }
+      favList.style.display = 'none';
+      searchResults.style.display = 'block';
+      searchResults.innerHTML = '<div class="dropdown-item">Zoeken...</div>';
 
-      if (followGps || isNavigating) {
-        const camOptions = { center: userCoords, duration: 800 };
-        if (isNavigating) {
-          camOptions.zoom = 16.5;
-          camOptions.pitch = 60;
-          camOptions.padding = getNavPadding();
-          if (heading !== null && !isNaN(heading)) {
-            camOptions.bearing = heading;
-          }
-        } else {
-          camOptions.padding = { top: 0, bottom: 0, left: 0, right: 0 };
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&q=${encodeURIComponent(q)}`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
         }
-        map.easeTo(camOptions);
-      }
+        const items = await res.json();
 
-      if (isNavigating) {
-        updateMaxSpeedFromRoute();
-        checkSpeedLimit(speed);
-        if (destCoords) {
-          checkUpcomingManeuver();
-          if (Date.now() - lastRecalcTime > 20000) {
-            calculateRoute(true);
-          }
+        if (!Array.isArray(items) || !items.length) {
+          searchResults.innerHTML = '<div class="dropdown-item">Niets gevonden</div>';
+          return;
         }
+
+        searchResults.innerHTML = '';
+        items.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'dropdown-item';
+          div.textContent = item.display_name;
+          div.addEventListener('click', () => {
+            searchResults.style.display = 'none';
+            searchInput.blur();
+            const shortName = item.display_name.split(',').slice(0, 2).join(', ');
+            selectDestination(parseFloat(item.lon), parseFloat(item.lat), shortName);
+          });
+          searchResults.appendChild(div);
+        });
+      } catch (e) {
+        searchResults.innerHTML = '<div class="dropdown-item">Zoekdienst tijdelijk niet bereikbaar (controleer netwerk/VPN)</div>';
       }
     }
 
-    function startTracking(centerNow = true) {
-      followGps = true;
-      gpsBtn<!DOCTYPE html>
-<html lang="nl">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Camper Nav</title>
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        performSearch();
+      }
+    });
+
+    saveFavBtn.addEventListener('click', () => {
+      if (!destCoords) return;
+      const defaultName = destName || 'Favoriete plek';
+      const customName = prompt('Naam voor deze favoriet:', defaultName);
+      if (!customName) return;
+
+      const localFavs = JSON.parse(localStorage.getItem('camper_nav_favs') || '[]');
+      localFavs.push({ naam: customName.trim(), lat: destCoords[1], lon: destCoords[0] });
+      localStorage.setItem('camper_nav_favs', JSON.stringify(localFavs));
+      starIcon.setAttribute('fill', 'currentColor');
+      loadFavorites();
+    });
 
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#18181b" />
-
-  <link rel="manifest" href="manifest.json?v=13" />
-  <link rel="icon" type="image/png" sizes="512x512" href="camper-nav.png?v=13" />
-  <link rel="apple-touch-icon" href="camper-nav.png?v=13" />
-
-  <!-- MapLibre GL JS (3D Vectorkaart Engine) -->
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #e5e7eb;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    body.dark-mode {
-      background-color: #09090b;
-    }
-
-    #map {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* MapLibre bronvermelding subtiel, ingeklapt & zonder focusring */
-    .maplibregl-ctrl-attrib.maplibregl-compact {
-      background-color: rgba(24, 24, 27, 0.78) !important;
-      color: #a1a1aa !important;
-      margin: 0 8px 6px 0 !important;
-    }
-    .maplibregl-ctrl-attrib.maplibregl-compact a {
-      color: #d4d4d8 !important;
-    }
-    .maplibregl-ctrl-attrib-button {
-      background-color: rgba(24, 24, 27, 0.85) !important;
-      filter: invert(1);
-    }
-    .maplibregl-ctrl-attrib-button:focus {
-      outline: none !important;
-    }
-    .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner {
-      display: none;
-    }
-    .maplibregl-ctrl-attrib.user-opened .maplibregl-ctrl-attrib-inner {
-      display: block !important;
-    }
-    body.navigating .maplibregl-ctrl-bottom-right {
-      display: none !important;
-    }
-
-    /* Bovenbalk: Eén rustige zoekbalk met wis-knop (alleen in planstand) */
-    .search-container {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    body.navigating .search-container {
-      opacity: 0;
-      transform: translateY(-20px);
-      pointer-events: none;
-    }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      overflow: hidden;
-    }
-
-    body.dark-mode .search-box {
-      background: rgba(24, 24, 27, 0.96);
-      border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    .search-box input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      padding: 13px 10px 13px 16px;
-      font-size: 16px;
-      outline: none;
-      background: transparent;
-      color: #18181b;
-    }
-
-    body.dark-mode .search-box input {
-      color: #f4f4f5;
-    }
-
-    .clear-input-btn {
-      background: transparent;
-      border: none;
-      color: #71717a;
-      font-size: 18px;
-      padding: 0 10px;
-      cursor: pointer;
-      display: none;
-    }
-
-    .search-box .go-btn {
-      border: none;
-      background: #18181b;
-      color: #ffffff;
-      padding: 0 18px;
-      height: 48px;
-      font-weight: 600;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    body.dark-mode .search-box .go-btn {
-      background: #27272a;
-      border-left: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .dropdown-list {
-      background: rgba(255, 255, 255, 0.98);
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      max-height: 270px;
-      overflow-y: auto;
-      display: none;
-    }
-
-    body.dark-mode .dropdown-list {
-      background: rgba(24, 24, 27, 0.98);
-      border-color: rgba(255, 255, 255, 0.1);
-      color: #f4f4f5;
-    }
-
-    .dropdown-item {
-      padding: 13px 16px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-      font-size: 14px;
-      color: #18181b;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    body.dark-mode .dropdown-item {
-      border-bottom-color: rgba(255, 255, 255, 0.07);
-      color: #f4f4f5;
-    }
-
-    .dropdown-item:last-child {
-      border-bottom: none;
-    }
-
-    .fav-row-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-    }
-
-    .del-fav-btn {
-      background: transparent;
-      border: none;
-      color: #71717a;
-      font-size: 15px;
-      padding: 4px 8px;
-      cursor: pointer;
-    }
-
-    /* Afslagbalk bovenin tijdens rijden (Tekst links, witte SVG-pijl rechts) */
-    .turn-banner {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 1002;
-      background: #18181b;
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 14px 18px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    body.navigating .turn-banner {
-      display: flex;
-    }
-
-    .turn-info {
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .turn-dist {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .turn-street {
-      font-size: 15px;
-      color: #a1a1aa;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-
-    .turn-icon-box {
-      width: 56px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* Rechter zijknoppen: Snelheidsbord (tijdens rijden), Geluid (altijd) & Vizier (planstand) */
-    .side-controls {
-      position: absolute;
-      right: 14px;
-      bottom: 98px;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .speed-sign {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 4.5px solid #dc2626;
-      color: #09090b;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.5px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    }
-
-    body.navigating .speed-sign.has-speed {
-      display: flex;
-    }
-
-    .speed-sign.overspeed {
-      background: #fef2f2;
-      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.45);
-      transform: scale(1.06);
-    }
-
-    .ctrl-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #18181b;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      cursor: pointer;
-    }
-
-    .ctrl-btn.muted {
-      color: #71717a;
-    }
-
-    .ctrl-btn.gps-active {
-      border-color: #38bdf8;
-    }
-
-    body.navigating #gpsBtn {
-      display: none;
-    }
-
-    /* Slank Onderpaneel in Planstand (Aankomsttijd links, Start & opties rechts) */
-    .plan-wrapper {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 1001;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    body.navigating .plan-wrapper {
-      display: none !important;
-    }
-
-    /* Optioneel EV Laadstop-paneeltje (alleen zichtbaar na tik op bliksem-icoon) */
-    .ev-drawer {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      color: #18181b;
-    }
-
-    body.dark-mode .ev-drawer {
-      background: #18181b;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #f4f4f5;
-    }
-
-    .ev-slider-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 13px;
-    }
-
-    .ev-slider-header {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 600;
-    }
-
-    .ev-slider-row input[type="range"] {
-      width: 100%;
-      accent-color: #0284c7;
-    }
-
-    .ev-plan-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: none;
-      background: #0284c7;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .ev-status {
-      font-size: 12.5px;
-      color: #71717a;
-    }
-
-    .plan-panel {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 12px 14px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    body.dark-mode .plan-panel {
-      background: #18181b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #f4f4f5;
-    }
-
-    .plan-left {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .plan-eta {
-      font-size: 20px;
-      font-weight: 800;
-      color: #18181b;
-      line-height: 1.15;
-    }
-
-    body.dark-mode .plan-eta {
-      color: #f4f4f5;
-    }
-
-    .plan-sub {
-      font-size: 13px;
-      color: #71717a;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .plan-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-circle-btn {
-      background: #f4f4f5;
-      border: none;
-      border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      color: #52525b;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    body.dark-mode .icon-circle-btn {
-      background: #27272a;
-      color: #d4d4d8;
-    }
-
-    .icon-circle-btn.active {
-      background: #0284c7;
-      color: #ffffff;
-    }
-
-    .start-btn {
-      padding: 11px 18px;
-      border-radius: 12px;
-      border: none;
-      background: #15803d;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    /* Slanke Onderbalk tijdens rijden: STOP & OMRIJDEN links, AANKOMSTTIJD rechts */
-    .drive-bar {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 1002;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 12px 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.24);
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    body.dark-mode .drive-bar {
-      background: #18181b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    body.navigating .drive-bar {
-      display: flex;
-    }
-
-    .drive-left-btns {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stop-btn {
-      background: #b91c1c;
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .detour-btn {
-      background: #27272a;
-      color: #f4f4f5;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .eta-box {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      text-align: right;
-    }
-
-    .eta-time {
-      font-size: 24px;
-      font-weight: 800;
-      color: #18181b;
-      line-height: 1.1;
-    }
-
-    body.dark-mode .eta-time {
-      color: #f4f4f5;
-    }
-
-    .eta-sub {
-      font-size: 13px;
-      color: #71717a;
-      margin-top: 2px;
-    }
-
-    /* Eigen GPS Pijl Marker */
-    .gps-puck {
-      width: 24px;
-      height: 24px;
-      background: #2563eb;
-      border: 3px solid #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 0 10px rgba(37, 99, 235, 0.7);
-      position: relative;
-    }
-    .gps-puck::after {
-      content: '';
-      position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-bottom: 9px solid #2563eb;
-    }
-
-    /* Minimalistische Japandi Laadpaal Pins */
-    .charger-pin {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #18181b;
-      border: 1.5px solid #4ade80;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-      cursor: pointer;
-    }
-    .charger-pin.chademo {
-      width: 30px;
-      height: 30px;
-      border-color: #38bdf8;
-      border-width: 2.2px;
-    }
-
-    .maplibregl-popup-content {
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-family: inherit;
-      max-width: 240px;
-      background: #18181b;
-      color: #f4f4f5;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .maplibregl-popup-tip {
-      border-top-color: #18181b !important;
-    }
-    .maplibregl-popup-close-button {
-      color: #a1a1aa;
-      font-size: 16px;
-      padding: 4px 8px;
-    }
-    .popup-route-btn {
-      margin-top: 8px;
-      width: 100%;
-      padding: 8px;
-      border: none;
-      border-radius: 8px;
-      background: #0284c7;
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-
-  <div id="map"></div>
-
-  <!-- Eén rustige zoekbalk met wis-kruisje & uitklapbare favorieten (verdwijnt tijdens rijden) -->
-  <div class="search-container">
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Waar gaan we naar toe?" autocomplete="off" />
-      <button type="button" id="clearInputBtn" class="clear-input-btn" aria-label="Wissen">✕</button>
-      <button type="button" id="searchBtn" class="go-btn">Zoek</button>
-    </div>
-    <div id="searchResults" class="dropdown-list"></div>
-    <div id="favList" class="dropdown-list"></div>
-  </div>
-
-  <!-- Afslagbalk bovenin tijdens rijden (Tekst links, witte SVG-pijl rechts) -->
-  <div id="turnBanner" class="turn-banner">
-    <div class="turn-info">
-      <div id="turnDist" class="turn-dist">-- m</div>
-      <div id="turnStreet" class="turn-street">Volg de route</div>
-    </div>
-    <div id="turnIconBox" class="turn-icon-box"></div>
-  </div>
-
-  <!-- Rechts: Maximumsnelheid (tijdens rijden), Geluid (altijd) & Vizier (planstand) -->
-  <div class="side-controls">
-    <div id="speedSign" class="speed-sign" title="Maximumsnelheid">--</div>
-    <button id="audioBtn" class="ctrl-btn" title="Geluid: Piepjes / Spraak / Uit" aria-label="Geluid"></button>
-    <button id="gpsBtn" class="ctrl-btn" title="Centreer op mijn locatie" aria-label="Mijn locatie">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="7" />
-        <line x1="12" y1="2" x2="12" y2="5" />
-        <line x1="12" y1="19" x2="12" y2="22" />
-        <line x1="2" y1="12" x2="5" y2="12" />
-        <line x1="19" y1="12" x2="22" y2="12" />
-      </svg>
-    </button>
-  </div>
-
-  <!-- Slank Onderpaneel vóór vertrek + optionele laadstopplanner -->
-  <div id="planWrapper" class="plan-wrapper">
-    <div id="evDrawer" class="ev-drawer">
-      <div class="ev-slider-row">
-        <div class="ev-slider-header">
-          <span>Vertrek-accu (e-NV200 • 150 km)</span>
-          <span id="startSocVal">100%</span>
-        </div>
-        <input type="range" id="startSocSlider" min="20" max="100" step="5" value="100" />
-      </div>
-      <div class="ev-slider-row">
-        <div class="ev-slider-header">
-          <span>Gewenste reserve bij aankomst</span>
-          <span id="endSocVal">15%</span>
-        </div>
-        <input type="range" id="endSocSlider" min="10" max="50" step="5" value="15" />
-      </div>
-      <button type="button" id="findChademoStopBtn" class="ev-plan-btn">Zoek CHAdeMO-laadstop op route</button>
-      <div id="evStatus" class="ev-status">Bruikbaar bereik: 128 km</div>
-    </div>
-
-    <div id="planPanel" class="plan-panel">
-      <div class="plan-left">
-        <div id="planEta" class="plan-eta">--:--</div>
-        <div id="planSub" class="plan-sub">Aankomst berekenen...</div>
-      </div>
-      <div class="plan-right">
-        <button id="toggleEvBtn" class="icon-circle-btn" title="CHAdeMO laadstop plannen" aria-label="Laadstop plannen">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-          </svg>
-        </button>
-        <button id="saveFavBtn" class="icon-circle-btn" title="Opslaan als favoriet" aria-label="Opslaan als favoriet">
-          <svg id="starIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-          </svg>
-        </button>
-        <button id="closePlanBtn" class="icon-circle-btn" title="Sluiten" aria-label="Sluiten">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-        <button id="startNavBtn" class="start-btn">Start</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Slanke balk tijdens rijden: STOP & OMRIJDEN links, AANKOMSTTIJD rechts -->
-  <div id="driveBar" class="drive-bar">
-    <div class="drive-left-btns">
-      <button id="stopNavBtn" class="stop-btn">Stop</button>
-      <button id="detourBtn" class="detour-btn" title="Wegafsluiting vóór je vermijden">Omrijden</button>
-    </div>
-    <div class="eta-box">
-      <div id="driveEtaTime" class="eta-time">--:--</div>
-      <div id="driveEtaSub" class="eta-sub">Aankomsttijd</div>
-    </div>
-  </div>
-
-  <script>
-    // 1. Automatische zonsopkomst & zonsondergang berekening (NOAA-algoritme)
     function isNightAtCoords(lat, lng) {
       const now = new Date();
       const start = new Date(now.getFullYear(), 0, 0);
@@ -1788,33 +931,12 @@
       return (currentUTC < sunriseUTC || currentUTC > sunsetUTC);
     }
 
-    // Staatvariabelen
-    let userCoords = [4.7625, 52.8935];
-    let userMarker = null;
-    let destCoords = null;
-    let destName = '';
-    let destMarker = null;
-    let viaWaypoint = null;
-    let viaMarker = null;
-    let isNavigating = false;
-    let followGps = false;
-    let watchId = null;
-    let wakeLock = null;
-    let routeSteps = [];
-    let routeSpeedSegments = []; // [{ coord: [lon, lat], speed: number|null }]
-    let lastRecalcTime = 0;
-    let lastRouteGeoJson = null;
-
-    const announcedWarnings = new Set();
-    let lastManeuverBeepTime = 0;
-
     let currentDarkState = isNightAtCoords(userCoords[1], userCoords[0]);
     const STYLES = {
       light: 'https://tiles.openfreemap.org/styles/bright',
       dark: 'https://tiles.openfreemap.org/styles/dark'
     };
 
-    // 2. Kaart initialiseren (met compacte, ingeklapte bronvermelding)
     const map = new maplibregl.Map({
       container: 'map',
       style: currentDarkState ? STYLES.dark : STYLES.light,
@@ -1837,11 +959,12 @@
     });
 
     function setupMapLayers() {
-      const layers = map.getStyle().layers;
+      const style = map.getStyle();
+      if (!style || !Array.isArray(style.layers)) return;
       let labelLayerId;
-      for (let i = 0; i < layers.length; i++) {
-        if (layers[i].type === 'symbol' && layers[i].layout['text-field']) {
-          labelLayerId = layers[i].id;
+      for (let i = 0; i < style.layers.length; i++) {
+        if (style.layers[i].type === 'symbol' && style.layers[i].layout && style.layers[i].layout['text-field']) {
+          labelLayerId = style.layers[i].id;
           break;
         }
       }
@@ -1887,7 +1010,16 @@
       loadFavorites();
     });
 
-    // 3. Japandi Audio-knop & 1-2-3 piepjes / NL spraak / snelheids-tikje
+    map.on('click', (e) => {
+      const target = e.originalEvent && e.originalEvent.target;
+      if (target && (target.closest('.search-container') || target.closest('.maplibregl-popup'))) {
+        return;
+      }
+      favList.style.display = 'none';
+      searchResults.style.display = 'none';
+      searchInput.blur();
+    });
+
     let audioMode = 'beeps';
     const audioBtn = document.getElementById('audioBtn');
     let audioCtx = null;
@@ -1986,7 +1118,6 @@
       }
     });
 
-    // 4. Afstandsberekening (Haversine in meters)
     function distanceMeters(c1, c2) {
       const R = 6371000;
       const toRad = d => d * Math.PI / 180;
@@ -1997,7 +1128,6 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // 5. Maximumsnelheid direct uit de OSRM-route-annotatie (geen rate-limit, geen ventweg-vervuiling)
     const speedSign = document.getElementById('speedSign');
     let currentSpeedLimit = null;
     let lastOverspeedBeepTime = 0;
@@ -2046,7 +1176,6 @@
       }
     }
 
-    // 6. Scherm actief houden (WakeLock + automatische hervatting)
     async function requestWakeLock() {
       try {
         if ('wakeLock' in navigator) {
@@ -2066,7 +1195,6 @@
       }
     });
 
-    // 7. GPS Tracking (pijl laag in beeld: 80% vooruit kijken, 20% achteruit)
     const gpsBtn = document.getElementById('gpsBtn');
 
     function getNavPadding() {
@@ -2126,7 +1254,7 @@
       followGps = true;
       gpsBtn.classList.add('gps-active');
 
-      if (watchId === null) {
+      if (watchId === null && 'geolocation' in navigator) {
         watchId = navigator.geolocation.watchPosition(
           (pos) => {
             updateUserPosition(pos);
@@ -2178,7 +1306,6 @@
       }, () => {}, { enableHighAccuracy: true });
     }
 
-    // 8. Laadpalen: In planstand AC + CHAdeMO, tijdens rijden uitsluitend CHAdeMO-snelladers
     let chargerMarkers = [];
     let lastChargerFetchCenter = null;
     let lastChargerFetchNavState = null;
@@ -2267,183 +1394,6 @@
 
     map.on('moveend', () => fetchChargersSilently(false));
 
-    // 9. Favorieten geïntegreerd in het zoekveld (met stoere gevulde sterren)
-    const favList = document.getElementById('favList');
-    const saveFavBtn = document.getElementById('saveFavBtn');
-    const starIcon = document.getElementById('starIcon');
-    let favorites = [];
-
-    const DEFAULT_FAVS = [
-      { naam: "Thuis (Julianadorp)", lat: 52.8935, lon: 4.7625 },
-      { naam: "Ouders", lat: 52.9581, lon: 4.7589 },
-      { naam: "Lijun", lat: 52.9581313, lon: 4.7660666 },
-      { naam: "Museum Het Schip (Amsterdam)", lat: 52.3911, lon: 4.8768 }
-    ];
-
-    async function loadFavorites() {
-      let fileFavs = [];
-      try {
-        const res = await fetch('favorieten.json?t=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) {
-          const parsed = await res.json();
-          if (Array.isArray(parsed) && parsed.length) fileFavs = parsed;
-        }
-      } catch (e) {}
-
-      if (!fileFavs.length) {
-        fileFavs = DEFAULT_FAVS;
-      }
-
-      let localFavs = [];
-      try {
-        localFavs = JSON.parse(localStorage.getItem('camper_nav_favs') || '[]');
-      } catch (e) {}
-
-      favorites = [
-        ...fileFavs.map(f => ({ ...f, fromFile: true })),
-        ...localFavs.map(f => ({ ...f, fromFile: false }))
-      ];
-      renderFavorites();
-    }
-
-    function renderFavorites() {
-      favList.innerHTML = '';
-      if (!favorites.length) {
-        favList.innerHTML = '<div class="dropdown-item" style="color:#71717a;">Nog geen favorieten beschikbaar</div>';
-        return;
-      }
-
-      favorites.forEach((fav) => {
-        const div = document.createElement('div');
-        div.className = 'dropdown-item';
-
-        const left = document.createElement('div');
-        left.className = 'fav-row-left';
-        left.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>${fav.naam}</span>`;
-        left.addEventListener('click', () => {
-          favList.style.display = 'none';
-          selectDestination(fav.lon, fav.lat, fav.naam);
-        });
-        div.appendChild(left);
-
-        if (!fav.fromFile) {
-          const del = document.createElement('button');
-          del.className = 'del-fav-btn';
-          del.textContent = '✕';
-          del.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const localFavs = JSON.parse(localStorage.getItem('camper_nav_favs') || '[]');
-            const updated = localFavs.filter(lf => lf.naam !== fav.naam);
-            localStorage.setItem('camper_nav_favs', JSON.stringify(updated));
-            loadFavorites();
-          });
-          div.appendChild(del);
-        }
-
-        favList.appendChild(div);
-      });
-    }
-
-    saveFavBtn.addEventListener('click', () => {
-      if (!destCoords) return;
-      const defaultName = destName || 'Favoriete plek';
-      const customName = prompt('Naam voor deze favoriet:', defaultName);
-      if (!customName) return;
-
-      const localFavs = JSON.parse(localStorage.getItem('camper_nav_favs') || '[]');
-      localFavs.push({ naam: customName.trim(), lat: destCoords[1], lon: destCoords[0] });
-      localStorage.setItem('camper_nav_favs', JSON.stringify(localFavs));
-      starIcon.setAttribute('fill', 'currentColor');
-      loadFavorites();
-    });
-
-    // 10. Zoekbalk + wis-knop
-    const searchInput = document.getElementById('searchInput');
-    const clearInputBtn = document.getElementById('clearInputBtn');
-    const searchBtn = document.getElementById('searchBtn');
-    const searchResults = document.getElementById('searchResults');
-
-    function updateClearButton() {
-      clearInputBtn.style.display = searchInput.value.length > 0 ? 'block' : 'none';
-    }
-
-    searchInput.addEventListener('focus', async () => {
-      updateClearButton();
-      if (!favorites.length) await loadFavorites();
-      if (!searchInput.value.trim()) {
-        searchResults.style.display = 'none';
-        favList.style.display = 'block';
-      }
-    });
-
-    searchInput.addEventListener('input', () => {
-      updateClearButton();
-      if (!searchInput.value.trim()) {
-        searchResults.style.display = 'none';
-        favList.style.display = 'block';
-      } else {
-        favList.style.display = 'none';
-      }
-    });
-
-    clearInputBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      updateClearButton();
-      searchResults.style.display = 'none';
-      favList.style.display = 'block';
-      searchInput.focus();
-    });
-
-    map.on('click', () => {
-      favList.style.display = 'none';
-      searchResults.style.display = 'none';
-      searchInput.blur();
-    });
-
-    async function performSearch() {
-      const q = searchInput.value.trim();
-      if (!q) {
-        favList.style.display = 'block';
-        return;
-      }
-      favList.style.display = 'none';
-      searchResults.style.display = 'block';
-      searchResults.innerHTML = '<div class="dropdown-item">Zoeken...</div>';
-
-      try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=nl,be,de&q=${encodeURIComponent(q)}`;
-        const res = await fetch(url);
-        const items = await res.json();
-
-        if (!items.length) {
-          searchResults.innerHTML = '<div class="dropdown-item">Niets gevonden</div>';
-          return;
-        }
-
-        searchResults.innerHTML = '';
-        items.forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'dropdown-item';
-          div.textContent = item.display_name;
-          div.addEventListener('click', () => {
-            searchResults.style.display = 'none';
-            searchInput.blur();
-            const shortName = item.display_name.split(',').slice(0, 2).join(', ');
-            selectDestination(parseFloat(item.lon), parseFloat(item.lat), shortName);
-          });
-          searchResults.appendChild(div);
-        });
-      } catch (e) {
-        searchResults.innerHTML = '<div class="dropdown-item">Zoekfout</div>';
-      }
-    }
-
-    searchBtn.addEventListener('click', performSearch);
-    searchInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') performSearch();
-    });
-
-    // 11. Optionele CHAdeMO-laadstopplanner (150 km actieradius, 100% -> 15% standaard)
     const toggleEvBtn = document.getElementById('toggleEvBtn');
     const evDrawer = document.getElementById('evDrawer');
     const startSocSlider = document.getElementById('startSocSlider');
@@ -2529,7 +1479,6 @@
       }
     });
 
-    // 12. Routeberekening + herkenning van turborotondes & directe maxspeed-annotaties
     const planWrapper = document.getElementById('planWrapper');
     const planEta = document.getElementById('planEta');
     const planSub = document.getElementById('planSub');
@@ -2558,7 +1507,7 @@
       starIcon.setAttribute('fill', 'none');
       planWrapper.style.display = 'flex';
       planEta.textContent = '--:--';
-      planSub.textContent = 'Aankomst berekenen...';
+      planSub.textContent = 'Route berekenen...';
 
       if (destMarker) destMarker.remove();
       destMarker = new maplibregl.Marker({ color: '#dc2626' })
@@ -2569,6 +1518,7 @@
     };
 
     function drawRouteOnMap(geojson) {
+      if (!map.getStyle()) return;
       if (map.getSource('route')) {
         map.getSource('route').setData(geojson);
       } else {
@@ -2606,21 +1556,34 @@
       return false;
     }
 
+    async function fetchOsrmRoute(coordsParam, includeMaxspeed) {
+      const annoParam = includeMaxspeed ? '&annotations=maxspeed' : '';
+      const url = `https://router.project-osrm.org/route/v1/car/${coordsParam}?overview=full&geometries=geojson&steps=true${annoParam}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.routes || !data.routes.length) {
+        throw new Error('Geen route gevonden');
+      }
+      return data.routes[0];
+    }
+
     async function calculateRoute(isSilentUpdate = false) {
       if (!destCoords) return;
       lastRecalcTime = Date.now();
 
+      const coordsParam = viaWaypoint
+        ? `${userCoords[0]},${userCoords[1]};${viaWaypoint[0]},${viaWaypoint[1]};${destCoords[0]},${destCoords[1]}`
+        : `${userCoords[0]},${userCoords[1]};${destCoords[0]},${destCoords[1]}`;
+
       try {
-        const coordsParam = viaWaypoint
-          ? `${userCoords[0]},${userCoords[1]};${viaWaypoint[0]},${viaWaypoint[1]};${destCoords[0]},${destCoords[1]}`
-          : `${userCoords[0]},${userCoords[1]};${destCoords[0]},${destCoords[1]}`;
-        const url = `https://router.project-osrm.org/route/v1/car/${coordsParam}?overview=full&geometries=geojson&steps=true&annotations=maxspeed`;
-        const res = await fetch(url);
-        const data = await res.json();
+        let route;
+        try {
+          route = await fetchOsrmRoute(coordsParam, true);
+        } catch (primaryErr) {
+          route = await fetchOsrmRoute(coordsParam, false);
+        }
 
-        if (!data.routes || !data.routes.length) return;
-
-        const route = data.routes[0];
         const eta = formatArrival(route.duration);
         const kmTotal = Math.round(route.distance / 1000);
 
@@ -2629,7 +1592,6 @@
         driveEtaTime.textContent = eta.clock;
         driveEtaSub.textContent = `Nog ${eta.mins} min`;
 
-        // Bouw de exacte snelheidskaart op vanuit de route-segmenten van OSRM
         const geomCoords = (route.geometry && route.geometry.coordinates) || [];
         const allMaxSpeeds = [];
         if (route.legs) {
@@ -2652,7 +1614,6 @@
         routeSpeedSegments = newSpeedSegments;
         updateMaxSpeedFromRoute();
 
-        // Verzamel en filter alle route-instructies
         const rawSteps = [];
         if (route.legs) {
           route.legs.forEach(leg => {
@@ -2668,7 +1629,6 @@
             const prevS = i > 0 ? rawSteps[i - 1] : null;
             if (!isRealManeuver(s, prevS)) continue;
 
-            // Sla voorsorteer-/splitsingsstapjes tot 85 meter vóór een rotonde over
             if (!isRoundaboutType(s.maneuver.type) && s.maneuver.type !== 'arrive') {
               const nextRoundabout = rawSteps.slice(i + 1, i + 4).find(ns => isRoundaboutType(ns.maneuver.type));
               if (nextRoundabout && distanceMeters(s.maneuver.location, nextRoundabout.maneuver.location) < 85) {
@@ -2676,7 +1636,6 @@
               }
             }
 
-            // Herken turborotondes die in OSM als korte links+rechts-lus (< 65 m) getekend zijn
             let stepType = s.maneuver.type;
             let stepExit = s.maneuver.exit || null;
             let exitBearingAfter = s.maneuver.bearing_after;
@@ -2692,7 +1651,7 @@
                 exitBearingAfter = nextS.maneuver.bearing_after;
                 const turnDiff = ((exitBearingAfter - s.maneuver.bearing_before + 540) % 360) - 180;
                 stepExit = turnDiff > 45 ? 1 : (turnDiff < -45 ? 3 : 2);
-                i++; // Sla de uitrij-knik van deze rotonde over
+                i++;
               }
             }
 
@@ -2729,10 +1688,14 @@
           if (viaWaypoint) bounds.extend(viaWaypoint);
           map.fitBounds(bounds, { padding: { top: 90, bottom: 140, left: 40, right: 40 }, pitch: 0 });
         }
-      } catch (e) {}
+      } catch (e) {
+        if (!isSilentUpdate) {
+          planSub.textContent = 'Route kon niet worden berekend';
+          turnStreet.textContent = 'Geen routeverbinding beschikbaar';
+        }
+      }
     }
 
-    // 13. Omrijden bij een lokale wegafsluiting (zoals de Nieuweweg in Den Helder)
     document.getElementById('detourBtn').addEventListener('click', () => {
       if (!lastRouteGeoJson || !lastRouteGeoJson.geometry || !lastRouteGeoJson.geometry.coordinates) return;
       const coords = lastRouteGeoJson.geometry.coordinates;
@@ -2756,7 +1719,6 @@
       calculateRoute(true);
     });
 
-    // 14. Witte SVG-pijlen & Rotonde-icoon + getrapt aftellen van afstand
     const turnIconBox = document.getElementById('turnIconBox');
     const turnDist = document.getElementById('turnDist');
     const turnStreet = document.getElementById('turnStreet');
@@ -2885,16 +1847,17 @@
       }
     }
 
-    // 15. Bedieningsknoppen
     document.getElementById('startNavBtn').addEventListener('click', () => {
       initAudio();
       isNavigating = true;
       document.body.classList.add('navigating');
+      if (lastRouteGeoJson) drawRouteOnMap(lastRouteGeoJson);
       map.easeTo({ pitch: 60, padding: getNavPadding(), duration: 600 });
       requestWakeLock();
       startTracking(true);
       fetchChargersSilently(true);
       updateMaxSpeedFromRoute();
+      checkUpcomingManeuver();
       playBeeps(1);
     });
 
@@ -2927,6 +1890,9 @@
       map.easeTo({ pitch: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 });
       fetchChargersSilently(true);
     });
+
+    buildFavoritesList(DEFAULT_FAVS);
+    loadFavorites();
   </script>
 </body>
 </html>
