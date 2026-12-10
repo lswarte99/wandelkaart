@@ -1,9 +1,10 @@
 (function () {
   const config = window.WANDELKAART_CONFIG || {};
   const gpxFile = config.gpxFile || 'route.gpx';
-  const lineColor = config.lineColor || '#1E40AF';
+  const defaultLineColor = config.lineColor || '#1E40AF';
   const defaultCenter = config.center || [52.1, 5.1];
   const defaultZoom = config.zoom || 15;
+  const mapStyle = config.mapStyle || 'osm';
 
   const map = L.map('map', {
     minZoom: 8,
@@ -14,10 +15,18 @@
     bearing: 0
   }).setView(defaultCenter, defaultZoom);
 
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap'
-  }).addTo(map);
+  if (mapStyle === 'stad') {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(map);
+  } else {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+  }
 
   // Metrische schaalbalk (100 m / 200 m) linksonder
   L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(map);
@@ -31,26 +40,36 @@
     'tram': 'tram-front',
     'trein': 'train-front',
     'station': 'train-front',
+    'laadpaal': 'plug-charging',
     'parkeren': 'circle-parking',
     'gebouw': 'landmark',
     'architectuur': 'landmark',
-    'museum': 'palette',
+    'museum': 'landmark',
+    'kasteel': 'castle',
+    'molen': 'fan',
     'kunst': 'palette',
-    'beeld': 'sculpture',
+    'beeld': 'palette',
     'kerk': 'church',
     'bibliotheek': 'book-open',
     'brug': 'git-commit-horizontal',
     'haven': 'anchor',
     'schip': 'ship',
+    'veer': 'ship',
+    'pont': 'ship',
     'hotel': 'bed-double',
-    'bankje': 'trees',
-    'rustpunt': 'trees',
+    'bankje': 'armchair',
+    'rustpunt': 'coffee',
     'park': 'trees',
+    'natuur': 'trees',
     'uitzicht': 'binoculars',
+    'vogelhut': 'binoculars',
     'foto': 'camera',
     'koffie': 'coffee',
     'horeca': 'utensils',
-    'lunch': 'utensils'
+    'lunch': 'utensils',
+    'wegwijzer': 'signpost',
+    'start': 'signpost',
+    'info': 'info'
   };
 
   const colorByIcon = {
@@ -58,12 +77,14 @@
     'tram-front': '#0284c7',
     'train-front': '#0284c7',
     'circle-parking': '#1d4ed8',
+    'plug-charging': '#059669',
     'anchor': '#0369a1',
     'ship': '#0369a1',
     'landmark': '#991b1b',
+    'castle': '#991b1b',
+    'fan': '#991b1b',
     'building-2': '#991b1b',
     'palette': '#991b1b',
-    'university': '#991b1b',
     'church': '#991b1b',
     'bed-double': '#991b1b',
     'book-open': '#7c3aed',
@@ -71,8 +92,10 @@
     'armchair': '#15803d',
     'binoculars': '#15803d',
     'camera': '#15803d',
+    'signpost': '#15803d',
     'coffee': '#92400e',
-    'utensils': '#92400e'
+    'utensils': '#92400e',
+    'info': '#d97706'
   };
 
   const turnSymbols = new Set([
@@ -134,42 +157,29 @@
     return `${km} km`;
   }
 
-  // Routepunten + cumulatieve afstand tot het eindpunt voor resterende afstand
-  let trackPoints = [];
-  let remainingFromIndex = [];
-  let totalRouteMeters = 0;
-  let lastMatchedIndex = 0;
+  // Ondersteunt 1 of meerdere etappes (<trk>) in hetzelfde GPX-bestand
+  let tracksData = [];
+  let totalAllRoutesMeters = 0;
+  let activeTrackIdx = 0;
+  let lastMatchedPointIdx = 0;
 
-  // 1. Teken de routelijn
-  new L.GPX(gpxFile, {
-    async: true,
-    polyline_options: {
-      color: lineColor,
-      weight: 5,
-      opacity: 0.85,
-      lineCap: 'round'
-    },
-    marker_options: {
-      startIconUrl: null,
-      endIconUrl: null,
-      shadowUrl: null
+  function setDefaultHudText() {
+    if (!hudText || totalAllRoutesMeters <= 0) return;
+    if (tracksData.length > 1) {
+      hudText.textContent = `${tracksData.length} etappes (${formatKm(totalAllRoutesMeters)})`;
+    } else {
+      hudText.textContent = `Route: ${formatKm(totalAllRoutesMeters)}`;
     }
-  }).on('loaded', function (e) {
-    map.fitBounds(e.target.getBounds(), { padding: [35, 35] });
-  }).on('addpoint', function (e) {
-    if (e.point_type === 'waypoint') {
-      e.point.remove();
-    }
-  }).addTo(map);
+  }
 
-  // 2. Lees POI's (<wpt>) en routepunten (<trkpt>) rechtstreeks uit de GPX-XML
+  // Laad GPX-XML en teken zowel de gekleurde routelijnen als de POI's
   fetch(gpxFile)
     .then(res => res.text())
     .then(xmlText => {
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
 
-      // POI's op de kaart zetten
+      // 1. POI's (<wpt>) op de kaart zetten
       const waypoints = xmlDoc.querySelectorAll('wpt');
       waypoints.forEach(wpt => {
         const lat = parseFloat(wpt.getAttribute('lat'));
@@ -186,78 +196,118 @@
           return;
         }
 
-const marker = L.marker([lat, lon], {
+        const marker = L.marker([lat, lon], {
           icon: createPoiIcon(sym),
           alt: ''
         }).addTo(map);
 
         const formattedDesc = desc.replace(/\n/g, '<br>');
         marker.bindPopup(
-          `<div style="max-width: 250px; line-height: 1.45;">
+          `<div style="max-width: 260px; line-height: 1.45;">
             <strong style="color: #B84A39; font-size: 15px;">${name}</strong>
             ${formattedDesc ? `<p style="margin: 6px 0 0 0; font-size: 13.5px; color: #333;">${formattedDesc}</p>` : ''}
           </div>`
         );
       });
 
-      // Trackpunten inlezen voor resterende afstandsberekening
-      const trkpts = xmlDoc.querySelectorAll('trkpt');
-      trackPoints = Array.from(trkpts).map(pt => ({
-        lat: parseFloat(pt.getAttribute('lat')),
-        lon: parseFloat(pt.getAttribute('lon'))
-      }));
+      // 2. Alle tracks/etappes (<trk>) inlezen en tekenen in hun eigen kleur
+      const trkElements = xmlDoc.querySelectorAll('trk');
+      const allBounds = L.latLngBounds([]);
 
-      if (trackPoints.length > 1) {
-        remainingFromIndex = new Array(trackPoints.length).fill(0);
-        let acc = 0;
-        for (let i = trackPoints.length - 2; i >= 0; i--) {
-          acc += distanceMeters(
-            trackPoints[i].lat, trackPoints[i].lon,
-            trackPoints[i + 1].lat, trackPoints[i + 1].lon
-          );
-          remainingFromIndex[i] = acc;
+      trkElements.forEach((trk, idx) => {
+        const nameEl = trk.querySelector('name');
+        const typeEl = trk.querySelector('type');
+        const trackName = nameEl ? nameEl.textContent.trim() : `Etappe ${idx + 1}`;
+        const rawColor = typeEl ? typeEl.textContent.trim() : '';
+        const strokeColor = /^#[0-9A-Fa-f]{6}$/.test(rawColor) ? rawColor : defaultLineColor;
+
+        const trkpts = trk.querySelectorAll('trkpt');
+        const points = Array.from(trkpts).map(pt => ({
+          lat: parseFloat(pt.getAttribute('lat')),
+          lon: parseFloat(pt.getAttribute('lon'))
+        }));
+
+        if (points.length > 1) {
+          const latlngs = points.map(p => [p.lat, p.lon]);
+          const poly = L.polyline(latlngs, {
+            color: strokeColor,
+            weight: 5,
+            opacity: 0.85,
+            lineCap: 'round'
+          }).addTo(map);
+
+          if (trkElements.length > 1) {
+            poly.bindPopup(`<strong>${trackName}</strong>`);
+          }
+
+          allBounds.extend(poly.getBounds());
+
+          // Cumulatieve resterende afstand voor deze etappe berekenen
+          const remaining = new Array(points.length).fill(0);
+          let acc = 0;
+          for (let i = points.length - 2; i >= 0; i--) {
+            acc += distanceMeters(
+              points[i].lat, points[i].lon,
+              points[i + 1].lat, points[i + 1].lon
+            );
+            remaining[i] = acc;
+          }
+
+          tracksData.push({
+            name: trackName,
+            points: points,
+            remaining: remaining,
+            totalMeters: acc
+          });
+          totalAllRoutesMeters += acc;
         }
-        totalRouteMeters = acc;
-        if (hudText) {
-          hudText.textContent = `Route: ${formatKm(totalRouteMeters)}`;
-        }
+      });
+
+      if (allBounds.isValid()) {
+        map.fitBounds(allBounds, { padding: [35, 35] });
       }
+      setDefaultHudText();
     });
 
   function updateRemainingDistance(lat, lng) {
-    if (trackPoints.length < 2 || !hudText) return;
+    if (tracksData.length === 0 || !hudText) return;
 
-    // Zoek bij voorkeur vooruit vanaf de vorige positie (voorkomt sprongen bij rondwandelingen)
-    let bestIdx = lastMatchedIndex;
+    // Zoek bij meerdere etappes eerst op de huidige actieve etappe
+    let currentTrack = tracksData[activeTrackIdx] || tracksData[0];
+    let bestPtIdx = lastMatchedPointIdx;
     let bestDist = Infinity;
 
-    const searchStart = Math.max(0, lastMatchedIndex - 5);
-    const searchEnd = Math.min(trackPoints.length - 1, lastMatchedIndex + 40);
+    const searchStart = Math.max(0, lastMatchedPointIdx - 5);
+    const searchEnd = Math.min(currentTrack.points.length - 1, lastMatchedPointIdx + 45);
 
     for (let i = searchStart; i <= searchEnd; i++) {
-      const d = distanceMeters(lat, lng, trackPoints[i].lat, trackPoints[i].lon);
+      const d = distanceMeters(lat, lng, currentTrack.points[i].lat, currentTrack.points[i].lon);
       if (d < bestDist) {
         bestDist = d;
-        bestIdx = i;
+        bestPtIdx = i;
       }
     }
 
-    // Als je ver van het huidige segment bent (bijv. halverwege gestart), zoek over hele route
+    // Als je verder dan 250 m van het verwachte punt bent, zoek over alle etappes en punten
     if (bestDist > 250) {
-      for (let i = 0; i < trackPoints.length; i++) {
-        const d = distanceMeters(lat, lng, trackPoints[i].lat, trackPoints[i].lon);
-        if (d < bestDist) {
-          bestDist = d;
-          bestIdx = i;
+      tracksData.forEach((trk, tIdx) => {
+        for (let i = 0; i < trk.points.length; i++) {
+          const d = distanceMeters(lat, lng, trk.points[i].lat, trk.points[i].lon);
+          if (d < bestDist) {
+            bestDist = d;
+            bestPtIdx = i;
+            activeTrackIdx = tIdx;
+            currentTrack = trk;
+          }
         }
-      }
+      });
     }
 
-    lastMatchedIndex = bestIdx;
-    const metersLeft = remainingFromIndex[bestIdx] + (bestDist > 25 ? bestDist : 0);
+    lastMatchedPointIdx = bestPtIdx;
+    const metersLeft = currentTrack.remaining[bestPtIdx] + (bestDist > 25 ? bestDist : 0);
 
-    if (metersLeft < 40 && bestIdx >= trackPoints.length - 3) {
-      hudText.textContent = 'Bestemming bereikt';
+    if (metersLeft < 40 && bestPtIdx >= currentTrack.points.length - 3) {
+      hudText.textContent = tracksData.length > 1 ? 'Einde etappe bereikt' : 'Bestemming bereikt';
     } else {
       hudText.textContent = `Nog ${formatKm(metersLeft)}`;
     }
@@ -334,7 +384,7 @@ const marker = L.marker([lat, lon], {
         iconSize: [36, 36],
         iconAnchor: [18, 18]
       });
-      userMarker = L.marker([lat, lng], { icon: arrowIcon, zIndexOffset: 1000 }).addTo(map);
+      userMarker = L.marker([lat, lng], { icon: arrowIcon, zIndexOffset: 1000, alt: '' }).addTo(map);
     } else {
       userMarker.setLatLng([lat, lng]);
     }
@@ -383,7 +433,7 @@ const marker = L.marker([lat, lon], {
           updateGps(pos);
 
           if (firstFix) {
-            map.setView([pos.coords.latitude, pos.coords.longitude], 17);
+            map.setView([pos.coords.latitude, pos.coords.longitude], 16);
           }
         },
         (err) => {
@@ -410,9 +460,7 @@ const marker = L.marker([lat, lon], {
       map.setBearing(0);
       compassIcon.style.transform = 'rotate(0deg)';
       if (hudWarn) hudWarn.textContent = '';
-      if (totalRouteMeters > 0 && hudText) {
-        hudText.textContent = `Route: ${formatKm(totalRouteMeters)}`;
-      }
+      setDefaultHudText();
       if (userMarker) {
         map.removeLayer(userMarker);
         userMarker = null;
