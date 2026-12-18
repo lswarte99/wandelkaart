@@ -50,6 +50,7 @@
     }
 
     .poi-bench   { background: #15803d; } /* Bankje & Picnic bank */
+    .poi-food    { background: #0f766e; } /* Restaurant / horeca */
     .poi-parking { background: #1d4ed8; } /* Parkeerplaats */
     .poi-castle  { background: #b45309; } /* Kasteel Oldenaller */
     .poi-history { background: #b91c1c; } /* Liberation Route marker 62 */
@@ -105,10 +106,10 @@
       if (n.includes('liberation') || n.includes('marker')) {
         return { cls: 'poi-history', icon: 'headphones' };
       }
-      if (n.includes('picnic')) {
-        return { cls: 'poi-bench', icon: 'utensils' };
+      if (n.includes('restaurant') || n.includes('café') || n.includes('cafe') || n.includes('horeca')) {
+        return { cls: 'poi-food', icon: 'utensils' };
       }
-      if (n.includes('bank')) {
+      if (n.includes('bank') || n.includes('picnic')) {
         return { cls: 'poi-bench', icon: 'armchair' };
       }
       return { cls: 'poi-bench', icon: 'map-pin' };
@@ -125,7 +126,6 @@
       .then(xmlText => {
         const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
 
-        // 1. Track (route) tekenen
         const trkpts = Array.from(xml.querySelectorAll('trkpt')).map(pt => [
           parseFloat(pt.getAttribute('lat')),
           parseFloat(pt.getAttribute('lon'))
@@ -133,14 +133,13 @@
 
         if (trkpts.length) {
           const line = L.polyline(trkpts, {
-            color: '#2563eb',
+            color: '#7e22ce',
             weight: 5,
-            opacity: 0.85
+            opacity: 0.9
           }).addTo(map);
           map.fitBounds(line.getBounds(), { padding: [30, 30] });
         }
 
-        // 2. Waypoints (POI's) plaatsen met Lucide-iconen
         xml.querySelectorAll('wpt').forEach(wpt => {
           const lat = parseFloat(wpt.getAttribute('lat'));
           const lon = parseFloat(wpt.getAttribute('lon'));
