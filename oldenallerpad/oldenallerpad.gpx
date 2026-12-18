@@ -2,16 +2,19 @@
 <gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1">
   <wpt lat="52.247669" lon="5.533914">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.247849" lon="5.533987">
     <name>Picnic bank</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.247832" lon="5.534299">
     <name>Picnic bank</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.247812" lon="5.534174">
     <name>Parkeerplaats</name>
-    <sym>Parking Area</sym>
+    <sym>parkeren</sym>
   </wpt>
   <wpt lat="52.24769" lon="5.534109">
     <name>Liberation Route marker 62</name>
@@ -19,41 +22,53 @@
 In het najaar van 1944 is de georganiseerde ondergrondse in Putten zeer actief. Op 30 september plegen acht verzetsmannen een aanslag op een Duitse personenauto bij de Oldenallerse brug. Twee officieren raken gewond en één van hen overlijdt. De Duitse legerleiding neemt het voorval bijzonder hoog op, met desastreuze gevolgen!
 
 Enny’s Hoeve, een boerderij die zeer afgelegen ligt in de bossen tussen Voorthuizen en Putten, is het hoofdkwartier van het verzet onder leiding van de heer A. Witvoet. Op vrijdag 29 September 1944 plant de groep een aanslag op de Duitse bezetter maar deze actie loopt op niets uit. De volgende avond, wordt een tweede poging ondernomen bij Oldenallerbrug. De verzetslieden nemen een kleine Duitse personenauto met vier inzittende militairen onder vuur. In het daaropvolgende vuurgevecht raakt een van de verzetsmannen zwaar gewond. De Duitse legerleiding neemt het voorval hoog op en neemt op gruwelijke wijze wraak op het dorp Putten.</desc>
+    <sym>info</sym>
     <link href="https://soundcloud.com/lre-foundation/de-aanslag-nl-62"/>
   </wpt>
   <wpt lat="52.249495" lon="5.523984">
     <name>Kasteel Oldenaller</name>
     <desc>Kasteel Oldenaller (1665) is een symmetrische havezate in Hollands classicistische stijl, ontworpen door Jacob van Campen en omgeven door een 19e-eeuws parkbos van J.D. Zocher jr. Het huis wordt particulier bewoond en is niet van binnen te bezoeken, maar het omliggende landgoed van Natuurmonumenten en de rechte Oldenallerallee zijn vrij toegankelijk.</desc>
+    <sym>kasteel</sym>
   </wpt>
   <wpt lat="52.248816" lon="5.522768">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.248381" lon="5.522356">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.24798" lon="5.52305">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.246378" lon="5.524793">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.243279" lon="5.527598">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.242635" lon="5.535758">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.237442" lon="5.542484">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.238688" lon="5.546474">
     <name>Picnic bank</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.24643" lon="5.544451">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <wpt lat="52.246499" lon="5.541002">
     <name>Bankje</name>
+    <sym>bankje</sym>
   </wpt>
   <trk>
     <name>NL GLD Oldenallerpad klompenpad</name>
