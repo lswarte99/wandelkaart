@@ -3,6 +3,133 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Krijtlandpad — Etappes 01 &amp; 02</title>
+
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#c2410c" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="../wandelkaart.css" />
+  <style>
+    .stage-switcher {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(4px);
+    }
+    .stage-btn {
+      border: 0;
+      background: transparent;
+      color: #1f2937;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .stage-btn.active[data-stage="1"] {
+      background: #c2410c;
+      color: #ffffff;
+    }
+    .stage-btn.active[data-stage="2"] {
+      background: #3f6212;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage-switcher" role="group" aria-label="Kies etappe">
+    <button type="button" class="stage-btn active" data-stage="1">Etappe 1</button>
+    <button type="button" class="stage-btn" data-stage="2">Etappe 2</button>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="route-hud">
+    <span id="hudText">Route laden...</span>
+    <span id="hudWarn" class="gps-warn"></span>
+  </div>
+
+  <div class="controls">
+    <button id="rotateBtn" class="map-btn active" title="Kaart meedraaien met looprichting" aria-label="Kaart meedraaien">
+      <svg id="compassIcon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <polygon points="12,5 15,12 12,19 9,12" fill="#B84A39" stroke="none" />
+      </svg>
+    </button>
+
+    <button id="gpsBtn" class="map-btn" title="Volg GPS-locatie" aria-label="Volg GPS-locatie">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7" />
+        <line x1="12" y1="1" x2="12" y2="5" />
+        <line x1="12" y1="19" x2="12" y2="23" />
+        <line x1="1" y1="12" x2="5" y2="12" />
+        <line x1="19" y1="12" x2="23" y2="12" />
+        <circle cx="12" cy="12" r="2" fill="#444444" stroke="none" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    const stages = {
+      1: {
+        gpxFile: 'Krijtlandpad-etappe-01.gpx',
+        lineColor: '#c2410c',
+        center: [50.811, 5.704],
+        zoom: 12,
+        title: 'Krijtlandpad — Etappe 01 (Maastricht naar Eijsden)'
+      },
+      2: {
+        gpxFile: 'Krijtlandpad-etappe-02.gpx',
+        lineColor: '#3f6212',
+        center: [50.776, 5.786],
+        zoom: 12,
+        title: 'Krijtlandpad — Etappe 02 (Eijsden naar Slenaken)'
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initialStage = params.get('etappe') === '2' ? '2' : '1';
+    const current = stages[initialStage];
+
+    document.title = current.title;
+    window.WANDELKAART_CONFIG = {
+      gpxFile: current.gpxFile,
+      lineColor: current.lineColor,
+      center: current.center,
+      zoom: current.zoom
+    };
+
+    document.querySelectorAll('.stage-btn').forEach((btn) => {
+      const isActive = btn.dataset.stage === initialStage;
+      btn.classList.toggle('active', isActive);
+      btn.addEventListener('click', () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('etappe', btn.dataset.stage);
+        window.location.href = url.toString();
+      });
+    });
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../wandelkaart.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Krijtlandpad — Etappe 01 (Maastricht naar Eijsden)</title>
 
   <meta name="mobile-web-app-capable" content="yes" />
