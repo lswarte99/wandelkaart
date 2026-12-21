@@ -1,1 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="gpx.studio" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Krijtlandpad etappes 01 &amp; 02</name>
+  </metadata>
 
+  <wpt lat="50.850571" lon="5.706785">
+    <name>Startpunt Krijtlandpad SP7</name>
+    <sym>signpost</sym>
+    <desc>Dit is het officiële startpunt van het Krijtlandpad.</desc>
+  </wpt>
+  <wpt lat="50.849598" lon="5.704918">
+    <name>Station Maastricht</name>
+    <sym>train-front</sym>
+    <desc>Station Maastricht (1913–1915) is ontworpen door spoorwegarchitect George van Heukelom in Maaslandse renaissancestijl met invloeden van het rationalisme. Het gebouw valt op door de 46 meter hoge klokkentoren, het warme metselwerk gecombineerd met Limburgse mergel en de lichte centrale hal met glas-in-lood. Het verving een eenvoudig houten voorgangerstation en werd bewust vormgegeven als statige zuidelijke toegangspoort tot Nederland.</desc>
+  </wpt>
+  <wpt lat="50.849491" lon="5.702604">
+    <name>Stolpersteine voor Victor Hertzdahl</name>
+    <sym>landmark</sym>
+    <desc>Stolperstein (struikelsteen) voor Victor Hertzdahl, geplaatst voor zijn voormalige woonadres aan de Stationsstraat 33.
+
+Inscriptie:
+HIER WOONDE
+VICTOR HERTZDAHL
+GEB. 1887
+VERMOORD 30.9.1942
+AUSCHWITZ
+
+De Stolpersteine zijn een project van de Duitse kunstenaar Gunter Demnig en herdenken slachtoffers van de Holocaust op de plek waar zij vrijwillig woonden.</desc>
+  </wpt>
+  <wpt lat="50.849573" lon="5.701971">
+    <name>Dank- en devotiebeeld 'Maria van Wyck'</name>
+    <sym>landmark</sym>
+    <desc>Mariamonument op de kruising van de Stationsstraat en de Wilhelminasingel in Wyck. Het beeld op een natuurstenen sokkel past in de Limburgse traditie van dank- en devotiebeelden en fungeert als een opvallend herkenningspunt op de wandelroute vanaf Station Maastricht richting de Maas.</desc>
+  </wpt>
+  <wpt lat="50.84733" lon="5.697898">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route.</desc>
+  </wpt>
+  <wpt lat="50.846004" lon="5.698664">
+    <name>Maaspunttoren</name>
+    <sym>landmark</sym>
+    <desc>De Maaspunttoren aan het zuidelijke einde van de Stenenwal is een middeleeuwse hoektoren van de voormalige Wycker stadsmuur langs de Maas. Oorspronkelijk gebouwd om de zuidelijke riviertoegang tot Maastricht te verdedigen, en later gerestaureerd en gereconstrueerd met zijn kenmerkende ronde vorm in kolenzandsteen, mergel en een steil leien dak.</desc>
+  </wpt>
+  <wpt lat="50.845282" lon="5.699207">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route.</desc>
+  </wpt>
+  <wpt lat="50.84415" lon="5.700096">
+    <name>Charles Eyck park</name>
+    <sym>trees</sym>
+    <desc>Charles Eyckpark (ca. 1999–2000) is een modern stadspark aan de Maas in Céramique, ontworpen door Gunnar Martinsson op een voormalig terrein van Société Céramique. Vernoemd naar de Limburgse kunstenaar Charles Eyck (ook bekend van de glas-in-loodramen in Station Maastricht) en een rustige groene schakel richting het Bonnefantenmuseum.</desc>
+  </wpt>
+  <wpt lat="50.842565" lon="5.700929">
+    <name>Bonnefantenmuseum</name>
+    <sym>landmark</sym>
+    <desc>Bonnefanten (geopend op deze plek in 1995), ontworpen door de Italiaanse architect Aldo Rossi met zijn kenmerkende toren en koepel aan de Maas. De naam gaat terug op het voormalige Bonnefantenklooster in de binnenstad (van de zusters Sepulchrijnen, 'bons enfants'), waar het museum vroeger was gevestigd.</desc>
+  </wpt>
+  <wpt lat="50.840332" lon="5.700955">
+    <name>Old Hickory-monument</name>
+    <sym>landmark</sym>
+    <desc>Old Hickory-monument (1994) aan het Gouvernementspad, ontworpen door Appie Drielsma ter herdenking van de Amerikaanse 30th Infantry Division ('Old Hickory'), die op deze oever de Maas overstak bij de bevrijding van Maastricht in september 1944.</desc>
+  </wpt>
+  <wpt lat="50.821451" lon="5.702574">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route.</desc>
+  </wpt>
+  <wpt lat="50.79613" lon="5.708635">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route.</desc>
+  </wpt>
+  <wpt lat="50.77568" lon="5.701432">
+    <name>Stolpersteine voor Alexander Markx</name>
+    <sym>landmark</sym>
+    <desc>Stolperstein voor Alexander Markx, geplaatst voor zijn voormalige woonadres aan de Diepstraat 55 in Eijsden. Stolpersteine zijn een project van kunstenaar Gunter Demnig om slachtoffers van de Holocaust te herdenken op de plek waar zij voor het laatst vrijwillig woonden.</desc>
+  </wpt>
+  <wpt lat="50.773733" lon="5.699597">
+    <name>Kasteel Eijsden</name>
+    <sym>landmark</sym>
+    <desc>Kasteel Eijsden (ca. 1636) is een waterburcht in Maaslandse renaissancestijl, gebouwd voor Arnold de Lamargelle en herkenbaar aan de rode baksteen met speklagen van mergel en de uivormige torenspitsen. Eind 19e eeuw werd het verbouwd door Pierre Cuypers. Het kasteel wordt particulier bewoond door de familie De Liedekerke, maar het omliggende park is vrij toegankelijk.</desc>
+  </wpt>
+  <wpt lat="50.771741" lon="5.709647">
+    <name>Laadpaal</name>
+    <sym>plug-charging</sym>
+    <desc>Laadpaal bij station Eijsden.</desc>
+  </wpt>
+
+  <wpt lat="50.772137" lon="5.709820">
+    <name>Station Eijsden</name>
+    <sym>train-front</sym>
+    <desc>Elk uur een trein van en naar Maastricht.</desc>
+  </wpt>
+  <wpt lat="50.773026" lon="5.711134">
+    <name>Stolperstein voor Jef Partouns</name>
+    <sym>landmark</sym>
+    <desc>Jozef 'Jef' Partouns (1911–1945), verzetsstrijder uit Eijsden (o.a. Groep Erkens). Na de oprolling van het lokale verzet belandde hij in Duitse kampen en overleed in Vaihingen. In Eijsden herinneren de Jozef Partounsstraat (met Stolperstein) en het Monument der Gevallen Verzetslieden aan hem; in de archieven komen verschillende sterfdata voor (januari/februari 1945).</desc>
+  </wpt>
+  <wpt lat="50.773635" lon="5.722559">
+    <name>Maria ten Hemelopneming kerk</name>
+    <sym>church</sym>
+    <desc>Maria-Tenhemelopnemingkerk (Mariadorp, 1959–1960), ontworpen door Eugène Hoen aan het Onze Lieve Vrouweplein. Moderne naoorlogse zaalkerk onder een plat dak met zijtoren, geïnspireerd op de Franse Art Sacré, met o.a. glas-in-loodramen van Hans Truijen.</desc>
+  </wpt>
+  <wpt lat="50.77082" lon="5.725927">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.772397" lon="5.732316">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.780452" lon="5.736359">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.775044" lon="5.738533">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.783833" lon="5.758731">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.78889" lon="5.780723">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.783028" lon="5.79081">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.780465" lon="5.7917">
+    <name>Sint-Lambertuskerk</name>
+    <sym>church</sym>
+    <desc>Sint-Lambertuskerk (1877–1880), ontworpen door Johannes Kayser in neogotische stijl met oudere middeleeuwse sporen in de toren. Deze driebeukige bakstenen kerk ligt hoog op de kerkberg naast Kasteel Mheer en vormt met zijn slanke spits een beeldbepalend rijksmonument in het Heuvelland.</desc>
+  </wpt>
+  <wpt lat="50.779468" lon="5.791315">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.776814" lon="5.799921">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.775015" lon="5.808947">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.772808" lon="5.808967">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.771965" lon="5.81048">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.77068" lon="5.81106">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.767825" lon="5.817704">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.768382" lon="5.839285">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.770564" lon="5.844994">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.768451" lon="5.849848">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.766216" lon="5.848568">
+    <name>Sint Jozef kapel</name>
+    <sym>church</sym>
+    <desc>Sint-Jozefkapel (Schilberg, 1946), ontworpen door Harry Koene op de hoek van de Schilbergerweg en de Maastrichterweg. Gesticht door parochianen als dank na de Tweede Wereldoorlog, in 2000 ingrijpend gerenoveerd. Binnen met gezaagd mergelsteen en een houten Jozefbeeld; tegenover staan een wegkruis en een oude zwingelput.</desc>
+  </wpt>
+  <wpt lat="50.763514" lon="5.852901">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.762567" lon="5.856197">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.769051" lon="5.862362">
+    <name>Bankje</name>
+    <sym>armchair</sym>
+    <desc>Rustpunt langs de route</desc>
+  </wpt>
+  <wpt lat="50.769014" lon="5.862353">
+    <name>Bushalte Slenaker Vallei</name>
+    <sym>bus</sym>
+    <desc>Arriva bus 57 rijdt elke 30 minuten naar Maastricht (dec.2026)</desc>
+  </wpt>
+  <wpt lat="50.770419" lon="5.862392">
+    <name>Parkeerplaats Slenakerpad</name>
+    <sym>circle-parking</sym>
+    <desc>Mooie plek om de auto te parkeren en terug te reizen naar Eijsden</desc>
+  </wpt>
+  <wpt lat="50.768062" lon="5.862503">
+    <name>Sint Remigiuskerk</name>
+    <sym>church</sym>
+    <desc>Sint-Remigiuskerk (Slenaken, Grensweg 3) – Driebeukige hallenkerk (rijksmonument), in 1792–1793 ontworpen door architect Wincqs tegen een koor uit 1783 op de plek van oudere kapellen. Met mergel- en Naamse-steenaccenten, 18e-eeuws houtwerk, glas-in-lood (1911) en een kerkhof met 17e-eeuwse grafkruisen.</desc>
+  </wpt>
+  <wpt lat="50.770578" lon="5.863803">
+    <name>Lourdesgrot Slenaken</name>
+    <sym>landmark</sym>
+    <desc>Lourdesgrot van Slenaken (Kerkdelstraat) – Replica van de grot van Massabielle met beelden van Maria en Bernadette Soubirous. Een typisch Zuid-Limburgse devotieplek uit de traditie van het Rijke Roomse Leven, rustig gelegen langs de route.</desc>
+  </wpt>
+
+  <trk>
+    <name>Krijtlandpad etappe 01</name>
+    <type>#c2410c</type>
+    <trkseg>
+      <!-- Plak hier de <trkpt>-regels uit Krijtlandpad-etappe-01_2.gpx[cite: 6] -->
+    </trkseg>
+  </trk>
+
+  <trk>
+    <name>Krijtlandpad etappe 02</name>
+    <type>#3f6212</type>
+    <trkseg>
+      <!-- Plak hier de <trkpt>-regels uit Krijtlandpad-etappe-02_2.gpx[cite: 5] -->
+    </trkseg>
+  </trk>
+</gpx>
