@@ -1,495 +1,262 @@
-(function () {
-  const config = window.WANDELKAART_CONFIG || {};
-  const gpxFile = config.gpxFile || 'route.gpx';
-  const defaultLineColor = config.lineColor || '#1E40AF';
-  const defaultCenter = config.center || [52.1, 5.1];
-  const defaultZoom = config.zoom || 15;
-  const mapStyle = config.mapStyle || 'osm';
+(() => {
+  const cfg = window.WANDELKAART_CONFIG || {};
+  const gpxFile = cfg.gpxFile || 'route.gpx';
+  const defaultLineColor = cfg.lineColor || '#c2410c';
+  const startCenter = cfg.center || [50.795, 5.765];
+  const startZoom = cfg.zoom || 11;
 
-  const map = L.map('map', {
-    minZoom: 8,
-    maxZoom: 19,
-    zoomControl: false,
-    rotate: true,
-    touchRotate: false,
-    bearing: 0
-  }).setView(defaultCenter, defaultZoom);
-
-  if (mapStyle === 'stad') {
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
-    }).addTo(map);
-  } else {
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
-  }
-
-  // Metrische schaalbalk (100 m / 200 m) linksonder
-  L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(map);
+  // Hoe hoger het getal, hoe verder je moet inzoomen voor het icoon verschijnt.
+  const POI_MIN_ZOOM = {
+    'signpost': 9,
+    'train-front': 9,
+    'landmark': 10,
+    'binoculars': 12,
+    'bus': 12,
+    'bed-double': 12,
+    'restaurant': 13,
+    'utensils': 13,
+    'coffee': 13,
+    'church': 13,
+    'trees': 13,
+    'circle-parking': 13,
+    'plug-charging': 14,
+    'armchair': 15
+  };
 
   const hudText = document.getElementById('hudText');
   const hudWarn = document.getElementById('hudWarn');
-
-  const iconAliases = {
-    'bushalte': 'bus',
-    'halte': 'bus',
-    'tram': 'tram-front',
-    'trein': 'train-front',
-    'station': 'train-front',
-    'laadpaal': 'plug-charging',
-    'parkeren': 'circle-parking',
-    'gebouw': 'landmark',
-    'architectuur': 'landmark',
-    'museum': 'landmark',
-    'kasteel': 'castle',
-    'molen': 'fan',
-    'kunst': 'palette',
-    'beeld': 'palette',
-    'kerk': 'church',
-    'bibliotheek': 'book-open',
-    'brug': 'git-commit-horizontal',
-    'haven': 'anchor',
-    'schip': 'ship',
-    'veer': 'ship',
-    'pont': 'ship',
-    'hotel': 'bed-double',
-    'bankje': 'armchair',
-    'rustpunt': 'coffee',
-    'park': 'trees',
-    'natuur': 'trees',
-    'uitzicht': 'binoculars',
-    'vogelhut': 'binoculars',
-    'foto': 'camera',
-    'koffie': 'coffee',
-    'horeca': 'utensils',
-    'lunch': 'utensils',
-    'wegwijzer': 'signpost',
-    'start': 'signpost',
-    'info': 'info'
-  };
-
-  const colorByIcon = {
-    'bus': '#0284c7',
-    'tram-front': '#0284c7',
-    'train-front': '#0284c7',
-    'circle-parking': '#1d4ed8',
-    'plug-charging': '#059669',
-    'anchor': '#0369a1',
-    'ship': '#0369a1',
-    'landmark': '#991b1b',
-    'castle': '#991b1b',
-    'fan': '#991b1b',
-    'building-2': '#991b1b',
-    'palette': '#991b1b',
-    'church': '#991b1b',
-    'bed-double': '#991b1b',
-    'book-open': '#7c3aed',
-    'trees': '#15803d',
-    'armchair': '#15803d',
-    'binoculars': '#15803d',
-    'camera': '#15803d',
-    'signpost': '#15803d',
-    'coffee': '#92400e',
-    'utensils': '#92400e',
-    'info': '#d97706'
-  };
-
-  const turnSymbols = new Set([
-    'left', 'right', 'straight',
-    'left_slight', 'right_slight',
-    'left_sharp', 'right_sharp',
-    'u-turn', 'roundabout'
-  ]);
-
-  function createPoiIcon(sym) {
-    const raw = (sym || '').trim().toLowerCase();
-    const iconName = iconAliases[raw] || raw || 'info';
-    const bgColor = colorByIcon[iconName] || '#B84A39';
-
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = `<div class="poi-marker" style="background-color: ${bgColor};"><i data-lucide="${iconName}"></i></div>`;
-    if (window.lucide) {
-      lucide.createIcons({ root: wrapper });
-    }
-
-    if (!wrapper.querySelector('svg')) {
-      wrapper.innerHTML = `<div class="poi-marker" style="background-color: #B84A39;"><i data-lucide="info"></i></div>`;
-      if (window.lucide) {
-        lucide.createIcons({ root: wrapper });
-      }
-    }
-
-    return L.divIcon({
-      className: '',
-      html: wrapper.innerHTML,
-      iconSize: [32, 32],
-      iconAnchor: [16, 16],
-      popupAnchor: [0, -16]
-    });
-  }
-
-  // Sluit elke open popup zodra je ergens op de popup-inhoud tikt
-  map.on('popupopen', (e) => {
-    const popupEl = e.popup.getElement();
-    if (!popupEl) return;
-    const wrapper = popupEl.querySelector('.leaflet-popup-content-wrapper');
-    if (wrapper) {
-      wrapper.onclick = () => {
-        map.closePopup(e.popup);
-      };
-    }
-  });
-
-  function distanceMeters(lat1, lon1, lat2, lon2) {
-    const R = 6371000;
-    const toRad = (deg) => deg * Math.PI / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
-
-  function calculateBearing(lat1, lon1, lat2, lon2) {
-    const toRad = (deg) => deg * Math.PI / 180;
-    const toDeg = (rad) => rad * 180 / Math.PI;
-    const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
-    const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
-              Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
-    return (toDeg(Math.atan2(y, x)) + 360) % 360;
-  }
-
-  function formatKm(meters) {
-    const km = (meters / 1000).toFixed(1).replace('.', ',');
-    return `${km} km`;
-  }
-
-  let tracksData = [];
-  let totalAllRoutesMeters = 0;
-  let activeTrackIdx = 0;
-  let lastMatchedPointIdx = 0;
-
-  function setDefaultHudText() {
-    if (!hudText || totalAllRoutesMeters <= 0) return;
-    if (tracksData.length > 1) {
-      hudText.textContent = `${tracksData.length} etappes (${formatKm(totalAllRoutesMeters)})`;
-    } else {
-      hudText.textContent = `Route: ${formatKm(totalAllRoutesMeters)}`;
-    }
-  }
-
-  fetch(gpxFile)
-    .then(res => res.text())
-    .then(xmlText => {
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
-
-      // 1. POI's (<wpt>) op de kaart zetten
-      const waypoints = xmlDoc.querySelectorAll('wpt');
-      waypoints.forEach(wpt => {
-        const lat = parseFloat(wpt.getAttribute('lat'));
-        const lon = parseFloat(wpt.getAttribute('lon'));
-        const nameEl = wpt.querySelector('name');
-        const descEl = wpt.querySelector('desc');
-        const symEl = wpt.querySelector('sym');
-
-        const name = nameEl ? nameEl.textContent.trim() : '';
-        const desc = descEl ? descEl.textContent.trim() : '';
-        const sym = symEl ? symEl.textContent.trim().toLowerCase() : '';
-
-        if (!name || turnSymbols.has(sym) || turnSymbols.has(name.toLowerCase())) {
-          return;
-        }
-
-        const marker = L.marker([lat, lon], {
-          icon: createPoiIcon(sym),
-          alt: ''
-        }).addTo(map);
-
-        const formattedDesc = desc.replace(/\n/g, '<br>');
-        marker.bindPopup(
-          `<div style="max-width: 260px; line-height: 1.45;">
-            <strong style="color: #111827; font-size: 15px;">${name}</strong>
-            ${formattedDesc ? `<p style="margin: 6px 0 0 0; font-size: 13.5px; color: #333;">${formattedDesc}</p>` : ''}
-          </div>`,
-          {
-            autoPanPaddingTopLeft: [20, 76],
-            autoPanPaddingBottomRight: [24, 90]
-          }
-        );
-      });
-
-      // 2. Alle tracks/etappes (<trk>) inlezen en tekenen in hun eigen kleur
-      const trkElements = xmlDoc.querySelectorAll('trk');
-      const allBounds = L.latLngBounds([]);
-
-      trkElements.forEach((trk, idx) => {
-        const nameEl = trk.querySelector('name');
-        const typeEl = trk.querySelector('type');
-        const trackName = nameEl ? nameEl.textContent.trim() : `Etappe ${idx + 1}`;
-        const rawColor = typeEl ? typeEl.textContent.trim() : '';
-        const strokeColor = /^#[0-9A-Fa-f]{6}$/.test(rawColor) ? rawColor : defaultLineColor;
-
-        const trkpts = trk.querySelectorAll('trkpt');
-        const points = Array.from(trkpts).map(pt => ({
-          lat: parseFloat(pt.getAttribute('lat')),
-          lon: parseFloat(pt.getAttribute('lon'))
-        }));
-
-        if (points.length > 1) {
-          const latlngs = points.map(p => [p.lat, p.lon]);
-          const poly = L.polyline(latlngs, {
-            color: strokeColor,
-            weight: 5,
-            opacity: 0.85,
-            lineCap: 'round'
-          }).addTo(map);
-
-          if (trkElements.length > 1) {
-            poly.bindPopup(`<strong>${trackName}</strong>`, {
-              autoPanPaddingTopLeft: [20, 76],
-              autoPanPaddingBottomRight: [24, 90]
-            });
-          }
-
-          allBounds.extend(poly.getBounds());
-
-          const remaining = new Array(points.length).fill(0);
-          let acc = 0;
-          for (let i = points.length - 2; i >= 0; i--) {
-            acc += distanceMeters(
-              points[i].lat, points[i].lon,
-              points[i + 1].lat, points[i + 1].lon
-            );
-            remaining[i] = acc;
-          }
-
-          tracksData.push({
-            name: trackName,
-            points: points,
-            remaining: remaining,
-            totalMeters: acc
-          });
-          totalAllRoutesMeters += acc;
-        }
-      });
-
-      if (allBounds.isValid()) {
-        map.fitBounds(allBounds, { padding: [35, 35] });
-      }
-      setDefaultHudText();
-    });
-
-  function updateRemainingDistance(lat, lng) {
-    if (tracksData.length === 0 || !hudText) return;
-
-    let currentTrack = tracksData[activeTrackIdx] || tracksData[0];
-    let bestPtIdx = lastMatchedPointIdx;
-    let bestDist = Infinity;
-
-    const searchStart = Math.max(0, lastMatchedPointIdx - 5);
-    const searchEnd = Math.min(currentTrack.points.length - 1, lastMatchedPointIdx + 45);
-
-    for (let i = searchStart; i <= searchEnd; i++) {
-      const d = distanceMeters(lat, lng, currentTrack.points[i].lat, currentTrack.points[i].lon);
-      if (d < bestDist) {
-        bestDist = d;
-        bestPtIdx = i;
-      }
-    }
-
-    if (bestDist > 250) {
-      tracksData.forEach((trk, tIdx) => {
-        for (let i = 0; i < trk.points.length; i++) {
-          const d = distanceMeters(lat, lng, trk.points[i].lat, trk.points[i].lon);
-          if (d < bestDist) {
-            bestDist = d;
-            bestPtIdx = i;
-            activeTrackIdx = tIdx;
-            currentTrack = trk;
-          }
-        }
-      });
-    }
-
-    lastMatchedPointIdx = bestPtIdx;
-    const metersLeft = currentTrack.remaining[bestPtIdx] + (bestDist > 25 ? bestDist : 0);
-
-    if (metersLeft < 40 && bestPtIdx >= currentTrack.points.length - 3) {
-      hudText.textContent = tracksData.length > 1 ? 'Einde etappe bereikt' : 'Bestemming bereikt';
-    } else {
-      hudText.textContent = `Nog ${formatKm(metersLeft)}`;
-    }
-  }
-
-  const btn = document.getElementById('gpsBtn');
   const rotateBtn = document.getElementById('rotateBtn');
-  const compassIcon = document.getElementById('compassIcon');
+  const gpsBtn = document.getElementById('gpsBtn');
 
-  // Kompasnaald opbouwen met rode noordpunt en witte zuidhelft
-  if (compassIcon) {
-    compassIcon.innerHTML = `
-      <circle cx="12" cy="12" r="9.5" />
-      <polygon points="12,3.5 15.2,12 12,12" fill="#dc2626" stroke="none" />
-      <polygon points="12,3.5 8.8,12 12,12" fill="#ef4444" stroke="none" />
-      <polygon points="12,20.5 15.2,12 8.8,12" fill="#ffffff" stroke="#111827" stroke-width="1" stroke-linejoin="round" />
-      <circle cx="12" cy="12" r="1.4" fill="#111827" stroke="none" />
-    `;
+  const map = L.map('map', {
+    center: startCenter,
+    zoom: startZoom,
+    rotate: true,
+    rotateControl: false,
+    bearing: 0
+  });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  const trackGroup = L.layerGroup().addTo(map);
+  const poiGroup = L.layerGroup().addTo(map);
+  let allPois = [];
+  let routeBounds = L.latLngBounds();
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
-  let watchId = null;
-  let userMarker = null;
-  let isFollowing = false;
-  let headingUp = true;
-  let isZooming = false;
-  let lastLat = null;
-  let lastLng = null;
-  let lastHeading = 0;
-
-  function applyOrientationAndPosition() {
-    if (lastLat === null || lastLng === null) return;
-
-    const arrowEl = document.getElementById('gpsArrowSvg');
-
-    if (headingUp && isFollowing) {
-      map.setBearing(-lastHeading);
-      compassIcon.style.transform = `rotate(${-Math.round(lastHeading)}deg)`;
-      if (arrowEl) {
-        arrowEl.style.transform = 'rotate(0deg)';
-      }
-    } else {
-      map.setBearing(0);
-      compassIcon.style.transform = 'rotate(0deg)';
-      if (arrowEl) {
-        arrowEl.style.transform = `rotate(${Math.round(lastHeading)}deg)`;
-      }
+  function getMinZoom(sym) {
+    const key = String(sym || '').trim().toLowerCase();
+    if (cfg.poiMinZoom && Object.prototype.hasOwnProperty.call(cfg.poiMinZoom, key)) {
+      return cfg.poiMinZoom[key];
     }
-
-    if (isFollowing && !isZooming) {
-      map.setView([lastLat, lastLng], map.getZoom(), { animate: true, duration: 0.35 });
-    }
+    return POI_MIN_ZOOM[key] ?? 13;
   }
 
-  function updateGps(pos) {
-    const lat = pos.coords.latitude;
-    const lng = pos.coords.longitude;
-    const accuracy = pos.coords.accuracy || 0;
+  function makeIcon(sym) {
+    const iconName = (sym || 'map-pin').trim().toLowerCase();
+    const html = `<div class="poi-pin"><i data-lucide="${escapeHtml(iconName)}"></i></div>`;
+    return L.divIcon({
+      className: 'poi-div-icon',
+      html,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14]
+    });
+  }
 
-    if (hudWarn) {
-      hudWarn.textContent = accuracy > 35 ? `(±${Math.round(accuracy)}m)` : '';
-    }
+  function updatePoiVisibility() {
+    const zoom = map.getZoom();
+    poiGroup.clearLayers();
 
-    if (pos.coords.heading !== null && !isNaN(pos.coords.heading) && pos.coords.speed > 0.4) {
-      lastHeading = pos.coords.heading;
-    } else if (lastLat !== null && lastLng !== null) {
-      if (distanceMeters(lastLat, lastLng, lat, lng) >= 3) {
-        lastHeading = calculateBearing(lastLat, lastLng, lat, lng);
+    let visibleCount = 0;
+    for (const item of allPois) {
+      if (zoom >= item.minZoom) {
+        poiGroup.addLayer(item.marker);
+        visibleCount += 1;
       }
     }
 
-    lastLat = lat;
-    lastLng = lng;
-
-    if (!userMarker) {
-      const arrowIcon = L.divIcon({
-        className: '',
-        html: `
-          <div class="gps-arrow-wrapper">
-            <div class="gps-ring"></div>
-            <svg id="gpsArrowSvg" class="gps-arrow" viewBox="0 0 24 24">
-              <polygon points="12,2 21,21 12,16.5 3,21" fill="#2563eb" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-          </div>
-        `,
-        iconSize: [36, 36],
-        iconAnchor: [18, 18]
-      });
-      userMarker = L.marker([lat, lng], { icon: arrowIcon, zIndexOffset: 1000, alt: '' }).addTo(map);
-    } else {
-      userMarker.setLatLng([lat, lng]);
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
     }
 
-    updateRemainingDistance(lat, lng);
-    applyOrientationAndPosition();
+    return visibleCount;
   }
 
-  map.on('zoomstart', () => {
-    isZooming = true;
-  });
+  function haversineMeters(a, b) {
+    const R = 6371000;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(b[0] - a[0]);
+    const dLon = toRad(b[1] - a[1]);
+    const lat1 = toRad(a[0]);
+    const lat2 = toRad(b[0]);
+    const h =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
 
-  map.on('zoomend', () => {
-    isZooming = false;
-    if (watchId !== null && isFollowing && lastLat !== null) {
-      map.setView([lastLat, lastLng], map.getZoom(), { animate: false });
+  async function loadGpx() {
+    try {
+      const res = await fetch(gpxFile, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const xmlText = await res.text();
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+
+      if (doc.querySelector('parsererror')) {
+        throw new Error('Ongeldige XML in GPX-bestand');
+      }
+
+      const tracks = [...doc.querySelectorAll('trk')];
+      let totalMeters = 0;
+
+      for (const trk of tracks) {
+        const typeColor = trk.querySelector('type')?.textContent?.trim();
+        const styleColor = trk.querySelector('extensions gpx_style\\:color, color')?.textContent?.trim();
+        const color = typeColor || styleColor || defaultLineColor;
+
+        for (const seg of trk.querySelectorAll('trkseg')) {
+          const pts = [...seg.querySelectorAll('trkpt')]
+            .map((pt) => [Number(pt.getAttribute('lat')), Number(pt.getAttribute('lon'))])
+            .filter(([lat, lon]) => Number.isFinite(lat) && Number.isFinite(lon));
+
+          if (pts.length < 2) continue;
+
+          for (let i = 1; i < pts.length; i += 1) {
+            totalMeters += haversineMeters(pts[i - 1], pts[i]);
+          }
+
+          const line = L.polyline(pts, {
+            color,
+            weight: 4,
+            opacity: 0.85
+          }).addTo(trackGroup);
+
+          routeBounds.extend(line.getBounds());
+        }
+      }
+
+      const wpts = [...doc.querySelectorAll('wpt')];
+      allPois = wpts
+        .map((wpt) => {
+          const lat = Number(wpt.getAttribute('lat'));
+          const lon = Number(wpt.getAttribute('lon'));
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+          const name = wpt.querySelector('name')?.textContent?.trim() || 'POI';
+          const desc = wpt.querySelector('desc')?.textContent?.trim() || '';
+          const sym = wpt.querySelector('sym')?.textContent?.trim() || 'map-pin';
+          const minZoom = getMinZoom(sym);
+
+          const marker = L.marker([lat, lon], { icon: makeIcon(sym) });
+          const popupHtml = desc
+            ? `<strong>${escapeHtml(name)}</strong><br>${escapeHtml(desc).replace(/\n/g, '<br>')}`
+            : `<strong>${escapeHtml(name)}</strong>`;
+          marker.bindPopup(popupHtml);
+
+          return { lat, lon, name, sym, minZoom, marker };
+        })
+        .filter(Boolean);
+
+      const km = (totalMeters / 1000).toFixed(1).replace('.', ',');
+      if (hudText) {
+        hudText.textContent = `${tracks.length} etappes (${km} km)`;
+      }
+
+      if (routeBounds.isValid()) {
+        map.fitBounds(routeBounds.pad(0.05));
+      }
+
+      updatePoiVisibility();
+    } catch (err) {
+      if (hudText) hudText.textContent = 'Fout bij laden van route';
+      if (hudWarn) hudWarn.textContent = err.message;
+      console.error(err);
     }
-  });
+  }
 
-  map.on('dragstart', () => {
-    if (watchId !== null && isFollowing && !isZooming) {
-      isFollowing = false;
-      btn.classList.remove('following');
-      btn.classList.add('paused');
-    }
-  });
+  map.on('zoomend', updatePoiVisibility);
 
-  rotateBtn.addEventListener('click', () => {
-    headingUp = !headingUp;
-    rotateBtn.classList.toggle('active', headingUp);
-    applyOrientationAndPosition();
-  });
+  let rotateEnabled = true;
+  if (rotateBtn) {
+    rotateBtn.addEventListener('click', () => {
+      rotateEnabled = !rotateEnabled;
+      rotateBtn.classList.toggle('active', rotateEnabled);
+      if (!rotateEnabled && typeof map.setBearing === 'function') {
+        map.setBearing(0);
+      }
+    });
+  }
 
-  btn.addEventListener('click', () => {
-    if (watchId === null) {
-      btn.classList.add('searching');
-      isFollowing = true;
+  let gpsWatchId = null;
+  let gpsMarker = null;
+  let lastCoords = null;
 
-      watchId = navigator.geolocation.watchPosition(
+  if (gpsBtn) {
+    gpsBtn.addEventListener('click', () => {
+      if (gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+        gpsBtn.classList.remove('active');
+        if (hudWarn) hudWarn.textContent = '';
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        if (hudWarn) hudWarn.textContent = 'Geen GPS beschikbaar';
+        return;
+      }
+
+      gpsBtn.classList.add('active');
+      gpsWatchId = navigator.geolocation.watchPosition(
         (pos) => {
-          const firstFix = btn.classList.contains('searching');
-          btn.classList.remove('searching');
-          if (isFollowing) {
-            btn.classList.add('following');
-          }
-          updateGps(pos);
+          const { latitude, longitude, heading } = pos.coords;
+          const coords = [latitude, longitude];
 
-          if (firstFix) {
-            map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+          if (!gpsMarker) {
+            gpsMarker = L.circleMarker(coords, { radius: 7, weight: 2, fillOpacity: 0.9 }).addTo(map);
+          } else {
+            gpsMarker.setLatLng(coords);
           }
+
+          if (rotateEnabled && typeof map.setBearing === 'function') {
+            let bearing = Number.isFinite(heading) ? heading : null;
+            if (bearing === null && lastCoords) {
+              const dLon = ((longitude - lastCoords[1]) * Math.PI) / 180;
+              const y = Math.sin(dLon) * Math.cos((latitude * Math.PI) / 180);
+              const x =
+                Math.cos((lastCoords[0] * Math.PI) / 180) * Math.sin((latitude * Math.PI) / 180) -
+                Math.sin((lastCoords[0] * Math.PI) / 180) *
+                  Math.cos((latitude * Math.PI) / 180) *
+                  Math.cos(dLon);
+              bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+            }
+            if (bearing !== null) {
+              map.setBearing(-bearing);
+            }
+          }
+
+          lastCoords = coords;
+          map.panTo(coords);
+          if (hudWarn) hudWarn.textContent = '';
         },
         (err) => {
-          alert('Geen satelliet-GPS fix: ' + err.message);
-          btn.classList.remove('searching', 'following', 'paused');
-          watchId = null;
+          if (hudWarn) hudWarn.textContent = `GPS: ${err.message}`;
         },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 0
-        }
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
       );
-    } else if (!isFollowing) {
-      isFollowing = true;
-      btn.classList.remove('paused');
-      btn.classList.add('following');
-      applyOrientationAndPosition();
-    } else {
-      navigator.geolocation.clearWatch(watchId);
-      watchId = null;
-      isFollowing = false;
-      btn.classList.remove('following', 'paused');
-      map.setBearing(0);
-      compassIcon.style.transform = 'rotate(0deg)';
-      if (hudWarn) hudWarn.textContent = '';
-      setDefaultHudText();
-      if (userMarker) {
-        map.removeLayer(userMarker);
-        userMarker = null;
-      }
-    }
-  });
+    });
+  }
+
+  loadGpx();
 })();
