@@ -229,7 +229,7 @@ De Stolpersteine zijn een project van de Duitse kunstenaar Gunter Demnig en herd
     <desc>Lourdesgrot van Slenaken (Kerkdelstraat) – Replica van de grot van Massabielle met beelden van Maria en Bernadette Soubirous. Een typisch Zuid-Limburgse devotieplek uit de traditie van het Rijke Roomse Leven, rustig gelegen langs de route.</desc>
   </wpt>
 
-<---POI's etappe 03---------->
+
     <wpt lat="50.768745" lon="5.860971">
         <name>Gasterij Berg &amp; Dal</name>        
         <desc>Dorpsstraat 19, 6277 NC Slenaken
@@ -753,8 +753,6 @@ De Stolpersteine zijn een project van de Duitse kunstenaar Gunter Demnig en herd
           <name>Restaurant</name>
           <sym>utensils</sym>
     </wpt>
-    
-<-----------//-------------->
 
   <trk>
     <name>Krijtlandpad etappe 01</name>
