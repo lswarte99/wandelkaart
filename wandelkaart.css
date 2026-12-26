@@ -374,3 +374,28 @@ html, body, #map {
   margin-bottom: 12px;
   margin-left: 12px;
 }
+
+.poi-div-icon {
+  background: transparent;
+  border: none;
+}
+
+.poi-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #991b1b;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poi-pin svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
