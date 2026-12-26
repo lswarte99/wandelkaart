@@ -375,12 +375,12 @@ html, body, #map {
   margin-left: 12px;
 }
 
-.poi-div-icon {
-  background: transparent;
-  border: none;
+.leaflet-marker-icon.poi-div-icon {
+  background: transparent !important;
+  border: 0 !important;
 }
 
-.poi-pin {
+.leaflet-marker-icon.poi-div-icon .poi-pin {
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -393,7 +393,7 @@ html, body, #map {
   justify-content: center;
 }
 
-.poi-pin svg {
+.leaflet-marker-icon.poi-div-icon .poi-pin svg {
   width: 15px;
   height: 15px;
   stroke: currentColor;
