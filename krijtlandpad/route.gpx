@@ -753,6 +753,290 @@ De Stolpersteine zijn een project van de Duitse kunstenaar Gunter Demnig en herd
           <name>Restaurant</name>
           <sym>utensils</sym>
     </wpt>
+    
+    <wpt lat="50.772431" lon="6.020372">
+  <name>Busstation Vaals</name>
+  <sym>bus</sym>
+  <desc>Knooppunt voor regionale en grensoverschrijdende bussen (NL: Arriva 350, 43, 42/322, 59/259; BE: TEC 396; DE: ASEAG 33). Dienstregeling dec 2026; check &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/dienstregeling/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt; (let op halteplek rond Maastrichterlaan/Bosstraat).</desc>
+</wpt>
+
+<wpt lat="50.772459" lon="6.019580">
+  <name>Busstation Vaals</name>
+  <sym>bus</sym>
+  <desc>Knooppunt voor regionale en grensoverschrijdende bussen (NL: Arriva 350, 43, 42/322, 59/259; BE: TEC 396; DE: ASEAG 33). Dienstregeling dec 2026; check &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/dienstregeling/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt; (let op halteplek rond Maastrichterlaan/Bosstraat).</desc>
+</wpt>
+
+<wpt lat="50.7726686" lon="6.0201856">
+  <name>Vols Brasserie</name>
+  <sym>utensils</sym>
+  <desc>Brasserie in Vaals. Openingstijden: Di 10:00-21:00; Wo-Do 11:00-21:00; Vr-Za 11:00-22:00; Zo 11:00-21:00. Let op: rond feestdagen kunnen tijden afwijken.</desc>
+</wpt>
+
+<wpt lat="50.775284" lon="5.987343">
+  <name>Sint-Lambertuskerk (Holset)</name>
+  <sym>church</sym>
+  <desc>Holset is bekend door zijn intiem en romantisch kerkje, waar de H. Genoveva wordt aangeroepen tegen oogziekten. Duizenden pelgrims, vooral uit de regio Aken, bezoeken het kerkje jaarlijks, sommigen te voet. Volgens de kroniek, bijgehouden door de pastoors, hebben er op voorspraak van Genoveva wonderbaarlijke genezingen plaatsgevonden. Achter de kerk ziet u een prachtige imitatie van de Lourdesgrot.</desc>
+</wpt>
+
+<wpt lat="50.7736786" lon="5.9779802">
+  <name>B&amp;B Einrade (Hoeve Einrade)</name>
+  <sym>bed-double</sym>
+  <desc>Bed &amp; breakfast in een 300 jaar oude hoeve in Holset. Adres: Holset 51, 6295 ND Vaals-Lemiers. Tel: 043-3061732 / 06-30830217. E-mail: info@einrade.nl. Website: &lt;a href="https://einrade.nl/contact" target="_blank" rel="noopener"&gt;einrade.nl&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.777295" lon="5.982660">
+  <name>Dassenburcht</name>
+  <sym>trees</sym>
+  <desc>In de berm van de holle weg tussen Holset en Harles ziet u enkele grote holen. Aan de grootte van de ingangen en aan de krabsporen op de bomen zal de kenner zien dat het om een dassenburcht gaat. De das is een marterachtige. Hij lust zo nu en dan best een konijn of kippetje, maar binnen zijn familie is hij de grootste planteneter. Dassen graven holen tot 5 meter onder de grond. In het met mos gevoerde hol brengt de das slapend de dag door. Soms ligt hij voor zijn hol te zonnen. Dankzij het verminderd gebruik van landbouwgif gaat het nu weer bergopwaarts met de dassenpopulatie.</desc>
+</wpt>
+
+<wpt lat="50.781402" lon="5.970689">
+  <name>Bushalte Harles</name>
+  <sym>bus</sym>
+  <desc>Bushalte bij Harles (gemeente Vaals). Lijnnummers en ritten kunnen afwijken door de dienstregeling (Limburg vanaf dec 2026); controleer actuele lijnen en vertrektijden via &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.786045" lon="5.960762">
+  <name>Voorde (Mechelderbeek)</name>
+  <sym>landmark</sym>
+  <desc>Net onder Vijlen gaat de wandelaar met een bruggetje de Mechelderbeek over. Naast het bruggetje rijdt de boer met zijn trekker door het water. Een dergelijke ondiepe, doorwaadbare plaats in een rivier noemt men een voorde. Tegenwoordig zijn er eigenlijk alleen in het Mergelland nog voorden als zodanig in gebruik. Aan de route ziet u ze ook langs de Gulp. De voorden hebben nu nog betekenis voor de boer die op beide oevers van de beek land heeft. Vóór de bouw van bruggen of pontveren waren voorden cruciale schakels in het Nederlandse wegennet. Het belang ervan kan worden herkend in namen als Amersfoort of Coevorden.</desc>
+</wpt>
+
+
+<wpt lat="50.7895926" lon="5.9629582">
+  <name>Bushalte Vijlenberg</name>
+  <sym>bus</sym>
+  <desc>Bushalte Vijlenberg bij Vijlen (Arriva, o.a. richting Mamelis en Vaals). Lijnnummers en ritten kunnen afwijken door de dienstregeling (Limburg vanaf dec 2026); controleer actuele lijnen en vertrektijden via &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.806812" lon="5.956549">
+  <name>Bushalte Nijswiller</name>
+  <sym>bus</sym>
+  <desc>Bushalte in Nijswiller (gemeente Gulpen-Wittem). Lijnnummers en ritten kunnen afwijken door de dienstregeling (Limburg vanaf dec 2026); controleer actuele lijnen en vertrektijden via &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt;.</desc>
+</wpt>
+
+
+<wpt lat="50.807541" lon="5.955103">
+  <name>Bushalte Nijswiller</name>
+  <sym>bus</sym>
+  <desc>Bushalte in Nijswiller (gemeente Gulpen-Wittem). Lijnnummers en ritten kunnen afwijken door de dienstregeling (Limburg vanaf dec 2026); controleer actuele lijnen en vertrektijden via &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.811349" lon="5.917386">
+  <name>Bushalte Sinselbeek</name>
+  <sym>bus</sym>
+  <desc>Bushalte in Wittem (gemeente Gulpen-Wittem). Lijnnummers en ritten kunnen afwijken door de dienstregeling (Limburg vanaf dec 2026); controleer actuele lijnen en vertrektijden via &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.811097" lon="5.918102">
+  <name>Bushalte Sinselbeek</name>
+  <sym>bus</sym>
+  <desc>Bushalte in Wittem (gemeente Gulpen-Wittem). Lijnnummers en ritten kunnen afwijken door de dienstregeling (Limburg vanaf dec 2026); controleer actuele lijnen en vertrektijden via &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.813263" lon="5.913164">
+  <name>Hotel-Restaurant In den Roden Leeuw van Limburg</name>
+  <sym>bed-double</sym>
+  <desc>Hotel, restaurant en eetcafé aan de rand van Wittem. Adres: Wittemer Allee 28, Wittem. Tel: 043-4501274. E-mail: indenrodenleeuw@gmail.com. Keuken/horeca: doorgaans 11:00-20:00 (maandag en dinsdag gesloten; inchecken wo-zo 14:00-20:00, ma/di op afspraak). Website: &lt;a href="https://www.indenrodenleeuw.com/" target="_blank" rel="noopener"&gt;indenrodenleeuw.com&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.813882" lon="5.912249">
+  <name>Redemptoristenklooster Wittem</name>
+  <sym>landmark</sym>
+  <desc>Het klooster van Wittem werd in 1836 in gebruik genomen door de Redemptoristen, een orde die zich vooral bezighoudt met de zielzorg. Het klooster werd ingericht tot studiehuis, waar toekomstige Redemptoristen werden opgeleid. Bekendheid heeft het klooster vooral gekregen als bedevaartsoord. Jaarlijks vinden ongeveer 200.000 pelgrims de weg naar Wittem om er een kaarsje op te steken voor de heilige Gerardus, een eenvoudige kloosterbroeder uit de streek rond Napels, die in 1904 direct na zijn dood werd heilig verklaard. Gerardus Majella was een van de eerste volgelingen van de Redemptoristenorde. Hij is nooit in Wittem geweest, maar het is dankzij de paters van Wittem dat deze volksheilige in Nederland populair is geworden.</desc>
+</wpt>
+
+<wpt lat="50.8135762" lon="5.9125187">
+  <name>Kloosterboekwinkel Wittem</name>
+  <sym>shop</sym>
+  <desc>Boekwinkel in het kloostercomplex van Wittem (met Wereldwinkel in een hoek), gericht op levensbeschouwing, religie en zingeving. Adres: Wittemer Allee 34, 6286 AB Wittem. Tel: 043-4502332. E-mail: boekwinkel@kloosterwittem.nl. Open: dagelijks 09:00-17:00 (gesloten op Eerste Kerstdag en Nieuwjaarsdag). Website: &lt;a href="https://www.kloosterboekwinkelwittem.nl/" target="_blank" rel="noopener"&gt;kloosterboekwinkelwittem.nl&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.8140167" lon="5.9117940">
+  <name>Café-Restaurant Oud Wittem</name>
+  <sym>coffee</sym>
+  <desc>Café-restaurant en winkel voor religieuze artikelen en geschenken in Wittem. Openingstijden (indicatief): ma-wo en za vanaf 11:00, zo vanaf 09:30; do alleen winkel, vr rustdag.</desc>
+</wpt>
+
+<wpt lat="50.813837" lon="5.909937">
+  <name>Kasteel Wittem</name>
+  <sym>landmark</sym>
+  <desc>Historisch kasteel en landgoed bij de Geul en Sinselbeek in Wittem (oorsprong 13e eeuw, zwaar beschadigd in 1679, in de 19e eeuw neogotisch hersteld door de familie Merckelbach; Karel V overnachtte hier in 1520). Tegenwoordig in gebruik als hotel/restaurant; check vooraf beschikbaarheid en openingstijden via &lt;a href="https://www.chateauwittem.com/" target="_blank" rel="noopener"&gt;chateauwittem.com&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.8154721" lon="5.8950631">
+  <name>Busstation Gulpen</name>
+  <sym>bus</sym>
+  <desc>Overstapknooppunt in het Heuvelland (o.a. Arriva 350 Maastricht–Gulpen–Vaals–Aken, 47 Heerlen–Bocholtz–Simpelveld–Eys–Gulpen, 358 Heerlen–Nijswiller–Wahlwiller–Gulpen en 55 Heerlen–Gulpen). Dienstregeling vanaf dec 2026; check &lt;a href="https://9292.nl/" target="_blank" rel="noopener"&gt;9292&lt;/a&gt; en &lt;a href="https://www.arriva.nl/plan-je-reis/" target="_blank" rel="noopener"&gt;Arriva&lt;/a&gt; voor overige lijnen en werkzaamheden.</desc>
+</wpt>
+
+<wpt lat="50.814077" lon="5.901590">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.813928" lon="5.900228">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.813264" lon="5.896977">
+  <name>Restaurant De Gulperberg</name>
+  <sym>utensils</sym>
+  <desc>Familierestaurant op de top van de Gulperberg met uitzicht over het Geul- en Gulpdal. Adres: Panoramaweg 1a, 6271 NM Gulpen. Tel: 043-4504555. Openingstijden: do-zo 12:00-19:30 (ma-wo gesloten; seizoen- en feestdagafwijkingen voorbehouden). Website: &lt;a href="https://restaurantdegulperberg.nl/" target="_blank" rel="noopener"&gt;restaurantdegulperberg.nl&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.814599" lon="5.892578">
+  <name>Laadpaal</name>
+  <sym>charging-station</sym>
+  <desc>Openbaar laadpunt bij Gulpen. Controleer vooraf connector, vermogen en beschikbaarheid via je laad-app.</desc>
+</wpt>
+
+<wpt lat="50.813603" lon="5.903586">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.820786" lon="5.911198">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.820645" lon="5.914905">
+  <name>Herdenkingsmonument</name>
+  <sym>landmark</sym>
+  <desc>Herdenkingsmonument langs de route.</desc>
+</wpt>
+
+<wpt lat="50.820645" lon="5.914905">
+  <name>Monument Eyserlinde (Den Gevallene)</name>
+  <sym>landmark</sym>
+  <desc>Oorlogs- en verzetsmonument in het parkachtige uitkijkpunt Eyserlinde bij Wittem (onthuld 3 mei 1951; ontwerp pater G.L. Mathot en ir. A.H.J. Swinkels). Herdenkt slachtoffers uit 1940-1945 met uitzicht over het Geuldal.</desc>
+</wpt>
+
+<wpt lat="50.820256" lon="5.920763">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.811637" lon="5.940064">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.809305" lon="5.952005">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.807122" lon="5.955709">
+  <name>Eetbar ‘t Klein Genot</name>
+  <sym>utensils</sym>
+  <desc>Ontbijt- en broodjeszaak met terras (bediening aan tafel) in Wittem. E-mail: eetbar.tkleingenot@gmail.com. Openingstijden: ma, do 11:00-18:00; vr 11:00-20:00; za-zo 10:00-20:00 (laatste check 2026-03-02). Links: &lt;a href="https://tkleingenot.nl/" target="_blank" rel="noopener"&gt;tkleingenot.nl&lt;/a&gt; en &lt;a href="https://tkleingenot.nl/menu" target="_blank" rel="noopener"&gt;menu&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.805249" lon="5.953762">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.792088" lon="5.956401">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.783125" lon="5.965239">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.781674" lon="5.976105">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.781324" lon="5.977121">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.778773" lon="5.977441">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.777455" lon="5.982416">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.775315" lon="5.986472">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.775499" lon="5.986490">
+  <name>Lourdesgrot Holset</name>
+  <sym>landmark</sym>
+  <desc>Natuurstenen Lourdesgrot (voltooid 1884, hersteld in de jaren 1990) aan de voet van de kerkheuvel bij de Lambertusbron in Holset; onderdeel van de Heiligenmuur.</desc>
+</wpt>
+
+<wpt lat="50.775048" lon="5.988140">
+  <name>'t KlüKske</name>
+  <sym>utensils</sym>
+  <desc>Restaurant in Holset (adres: Holset 44, tel. +31 43 306 0525). Link: &lt;a href="https://klukske.nl/" target="_blank" rel="noopener"&gt;klukske.nl&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.773523" lon="5.993507">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.772541" lon="5.996712">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.772904" lon="6.007412">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.772841" lon="6.012969">
+  <name>Kasteel Bloemendal</name>
+  <sym>landmark</sym>
+  <desc>Rijksmonument (nr. 464475) in Vaals: 18e-eeuws landhuis (bouw gestart 1791, architect J. Moretti) met historische parkaanleg, voormalig klooster/kostschool en sinds de jaren 1990 hotel. Link: &lt;a href="https://www.hotelbloemendal.nl/" target="_blank" rel="noopener"&gt;hotelbloemendal.nl&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.770929" lon="6.014121">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.771576" lon="6.016209">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
 
   <trk>
     <name>Krijtlandpad etappe 01</name>
