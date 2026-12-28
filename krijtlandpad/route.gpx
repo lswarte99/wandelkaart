@@ -1038,6 +1038,78 @@ De Stolpersteine zijn een project van de Duitse kunstenaar Gunter Demnig en herd
   <desc>Rustpunt langs de route.</desc>
 </wpt>
 
+<wpt lat="50.850735" lon="5.839695">
+  <name>Vleermuisgroeven (kalkgroeven)</name>
+  <sym>landmark</sym>
+  <desc>Overwinteringsplek voor minstens 9 vleermuissoorten in een constant klimaat van ca. 10 °C; tussen Valkenburg en Geulhem zijn deels dichtgemetselde groeven met speciale invliegopeningen te zien.</desc>
+</wpt>
+
+<wpt lat="50.853357" lon="5.838523">
+  <name>Blokbrekers</name>
+  <sym>landmark</sym>
+  <desc>Kalksteenwinning in het Krijtland (al sinds de Romeinse tijd langs Maas en Geul): blokbrekers kapten sleuven en zaagden zuilen van ruim 6 m los. Na 1900 eindigde de ondergrondse exploitatie; ruim 180 groeven (ca. 500 km gangen) bleven over.</desc>
+</wpt>
+
+<wpt lat="50.857991" lon="5.831492">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="LAT_INVULLEN" lon="LON_INVULLEN">
+  <name>De Geul</name>
+  <sym>landmark</sym>
+  <desc>Regenrivier door het Geuldal (ontspringt in België, mondt bij Meerssen uit in de Maas) met steile hellingen, grindbanken en rijke beeknatuur.</desc>
+</wpt>
+
+<wpt lat="50.866331" lon="5.833613">
+  <name>Bushalte</name>
+  <sym>bus</sym>
+  <desc>Bushalte langs de route (indicatie: lijn 54, Gulpen - Geleen; controleer actuele dienstregeling).</desc>
+</wpt>
+
+<wpt lat="50.866920" lon="5.790347">
+  <name>Residentie Kasteel Zuyderhoudt</name>
+  <sym>landmark</sym>
+  <desc>Rijksmonument (1918, arch. H. Reek) in Engels-neogotische stijl aan de voet van de Brakkenberg bij Berg en Terblijt/Geulhem; voormalige villa en hotel (o.a. bewoning door Jean Nelissen), nu woon-zorgresidentie.</desc>
+</wpt>
+
+<wpt lat="50.868425" lon="5.787360">
+  <name>Bankje</name>
+  <sym>armchair</sym>
+  <desc>Rustpunt langs de route.</desc>
+</wpt>
+
+<wpt lat="50.868972" lon="5.783852">
+  <name>Geulhemmermolen</name>
+  <sym>landmark</sym>
+  <desc>Rijksmonument (nr. 42117) in Geulhem: eeuwenoude mergelstenen watermolen (huidige bouw 1768) aan de Geul, nu herberg en restaurant (Geulhemmerweg 49, dagelijks 10:00–22:00). Link: &lt;a href="https://geulhemermolen.nl/" target="_blank" rel="noopener"&gt;geulhemermolen.nl&lt;/a&gt;.</desc>
+</wpt>
+
+<wpt lat="50.869560" lon="5.770145">
+  <name>Kuyl van Curfs (Curfsgroeve)</name>
+  <sym>landmark</sym>
+  <desc>Voormalige dagbouw-kalksteengroeve (ca. 40–50 m diep, winning gestopt in 2009) aan de rand van het Geuldal; bekend om geologische lagen, vondst van mosasaurus 'Curfske' (2004) en natuurbeheer door Het Limburgs Landschap.</desc>
+</wpt>
+
+<wpt lat="50.868258" lon="5.761192">
+  <name>Militair oefenterrein De Dellen</name>
+  <sym>landmark</sym>
+  <desc>Bos- en plateaugebied bij Meerssen/Geulhem (deels nog in gebruik door Defensie). Tussen 1917 en de jaren 70 lag hier een schietterrein; de oude kogelvangers zijn recent gesaneerd. Let op lokale afsluitingen tijdens oefeningen.</desc>
+</wpt>
+
+<wpt lat="50.856734" lon="5.734494">
+  <name>Bushalte Peutgensweg</name>
+  <sym>bus</sym>
+  <desc>Bushalte langs buslijn 6 (Maastricht Amby - Maastricht Markt). Geen bankje of abri aanwezig. IFOPT: NL:Q:66500750 (zone 6650). Controleer actuele dienstregeling.</desc>
+</wpt>
+
+<wpt lat="50.857434" lon="5.721837">
+  <name>Bushalte Geusseltbad</name>
+  <sym>bus</sym>
+  <desc>Bushalte langs buslijn 6 (Maastricht Markt - Maastricht Amby). Bankje en verlichting aanwezig; geen abri of afvalbak; geleidelijnen aanwezig. IFOPT: NL:Q:66501690 (zone 6650). Controleer actuele dienstregeling.</desc>
+</wpt>
+
   <trk>
     <name>Krijtlandpad etappe 01</name>
     <type>#c2410c</type>
