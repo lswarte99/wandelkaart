@@ -20,6 +20,7 @@
       --brick-color: #b91c1c;
       --signac-color: #1d4ed8;
       --dudok-color: #B84A39;
+      --krijtland-color: #1e40af;
       --test-color: #0d9488;
       --border-color: #e5e2db;
     }
@@ -74,6 +75,9 @@
       transform: translateY(-2px);
       border-color: var(--accent-color);
     }
+    .card.krijtlandpad:hover {
+      border-color: var(--krijtland-color);
+    }
     .card.oldenallerpad:hover {
       border-color: var(--test-color);
     }
@@ -97,6 +101,9 @@
       font-weight: 600;
       margin: 0 0 4px 0;
       color: var(--accent-color);
+    }
+    .card.krijtlandpad .card-title {
+      color: var(--krijtland-color);
     }
     .card.oldenallerpad .card-title {
       color: var(--test-color);
@@ -140,6 +147,15 @@
         <div>
           <h2 class="card-title">Hanzestedenpad</h2>
           <p class="card-desc">Bekijk de etappes en interactieve kaart van het Hanzestedenpad.</p>
+        </div>
+        <div class="arrow">&rarr;</div>
+      </a>
+
+      <!-- Krijtlandpad Kaart -->
+      <a href="./krijtlandpad/" class="card krijtlandpad">
+        <div>
+          <h2 class="card-title">Krijtlandpad</h2>
+          <p class="card-desc">Bekijk de etappes 01 t/m 05 en interactieve kaart van het Krijtlandpad.</p>
         </div>
         <div class="arrow">&rarr;</div>
       </a>
