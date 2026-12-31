@@ -34,8 +34,9 @@
       gap: 6px;
     }
 
-    .search-bar input {
+.search-bar input {
       flex: 1;
+      min-width: 0; /* Zorgt dat het invoerveld mag krimpen op smalle schermen */
       padding: 12px 14px;
       border: 1px solid #d0d7de;
       border-radius: 10px;
@@ -50,6 +51,7 @@
     }
 
     .search-bar button {
+      flex-shrink: 0; /* Voorkomt dat de Zoek-knop wordt platgedrukt of weggedrukt */
       padding: 0 16px;
       border: none;
       border-radius: 10px;
