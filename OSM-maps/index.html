@@ -480,8 +480,12 @@
         return;
       }
 
-      if (!userLatLng) {
-        showToast("Eerst GPS-locatie ophalen...", 0);
+// Gebruik de gekozen bestemming als die er is, anders je GPS-locatie
+      const centerLatLng = destLatLng || userLatLng;
+      const isCustomLocation = Boolean(destLatLng);
+
+      if (!centerLatLng) {
+        showToast("Zoek eerst een plek of zet GPS aan...", 0);
         startGPS(() => searchCategory(btn));
         return;
       }
@@ -494,9 +498,14 @@
       const key = btn.dataset.key;
       const val = btn.dataset.val;
       const label = btn.dataset.label;
-      const [lat, lon] = userLatLng;
+      const [lat, lon] = centerLatLng;
 
-      showToast(`${label} binnen 1 km zoeken...`, 0);
+      showToast(
+        isCustomLocation
+          ? `${label} binnen 1 km rond gekozen plek zoeken...`
+          : `${label} binnen 1 km zoeken...`,
+        0
+      );
 
       // Cirkel van 1 km op de kaart
       radiusCircle = L.circle([lat, lon], {
