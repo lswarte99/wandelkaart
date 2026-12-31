@@ -39,7 +39,7 @@
       padding: 12px 14px;
       border: 1px solid #d0d7de;
       border-radius: 10px;
-      font-size: 16px; /* Voorkomt automatisch inzoomen op mobiel */
+      font-size: 16px;
       background: rgba(255, 255, 255, 0.96);
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
       outline: none;
@@ -65,10 +65,41 @@
       background: #1e4e8c;
     }
 
+    /* Categorieknoppen onder de zoekbalk */
+    .category-bar {
+      position: fixed;
+      top: 66px;
+      left: 12px;
+      right: 12px;
+      max-width: 480px;
+      z-index: 1000;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      padding: 7px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #1a202c;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .cat-btn.active {
+      background: #2f855a;
+      border-color: #2f855a;
+      color: #fff;
+    }
+
     /* Zoekresultaten lijst */
     .results {
       position: fixed;
-      top: 64px;
+      top: 108px;
       left: 12px;
       right: 12px;
       max-width: 480px;
@@ -96,6 +127,22 @@
 
     .result-item:hover, .result-item:active {
       background: #f0f4f8;
+    }
+
+    /* Statusmelding bij categorie-zoeken */
+    .status-toast {
+      position: fixed;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: rgba(26, 32, 44, 0.88);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: none;
+      white-space: nowrap;
     }
 
     /* Live GPS knop */
@@ -189,9 +236,9 @@
       box-shadow: 0 0 8px rgba(43, 108, 176, 0.8);
     }
 
-    /* Zoom-knoppen iets lager zetten zodat ze niet achter de zoekbalk vallen */
+    /* Zoom-knoppen lager zetten zodat ze onder de categorieknoppen vallen */
     .leaflet-top.leaflet-left {
-      top: 66px;
+      top: 108px;
     }
   </style>
 </head>
@@ -204,7 +251,14 @@
     <button id="searchBtn">Zoek</button>
   </div>
 
+  <div class="category-bar">
+    <button class="cat-btn" data-key="shop" data-val="supermarket" data-label="Supermarkt">Supermarkt</button>
+    <button class="cat-btn" data-key="amenity" data-val="cafe" data-label="Café">Café</button>
+    <button class="cat-btn" data-key="tourism" data-val="museum" data-label="Museum">Museum</button>
+  </div>
+
   <div id="results" class="results"></div>
+  <div id="statusToast" class="status-toast"></div>
 
   <div id="infoCard" class="info-card">
     <div id="infoTitle" class="info-title"></div>
@@ -221,13 +275,25 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    // 1. Kaart initialiseren (start in Noord-Holland)
-    const map = L.map("map", { zoomControl: true }).setView([52.91, 4.74], 12);
+    // 1. Kaart initialiseren
+    const map = L.map("map", { zoomControl: true }).setView([52.91, 4.74], 13);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap"
     }).addTo(map);
+
+    // Groene punaise (zelfde kleur #2f855a als de wandelroute)
+    const greenPinIcon = L.divIcon({
+      className: "",
+      html: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="38" viewBox="0 0 24 34">
+               <path fill="#2f855a" stroke="#ffffff" stroke-width="1.5" d="M12 1C5.9 1 1 5.9 1 12c0 7.9 11 21 11 21s11-13.1 11-21C23 5.9 18.1 1 12 1z"/>
+               <circle cx="12" cy="12" r="4.2" fill="#ffffff"/>
+             </svg>`,
+      iconSize: [28, 38],
+      iconAnchor: [14, 38],
+      popupAnchor: [0, -34]
+    });
 
     // State
     let userLatLng = null;
@@ -239,17 +305,33 @@
     let destLatLng = null;
     let destMarker = null;
     let routeLayer = null;
+    let poiLayer = L.layerGroup().addTo(map);
+    let radiusCircle = null;
+    let activeCatBtn = null;
 
     // UI-elementen
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
     const resultsEl = document.getElementById("results");
+    const statusToast = document.getElementById("statusToast");
     const gpsBtn = document.getElementById("gpsBtn");
     const infoCard = document.getElementById("infoCard");
     const infoTitle = document.getElementById("infoTitle");
     const infoMeta = document.getElementById("infoMeta");
     const routeBtn = document.getElementById("routeBtn");
     const clearBtn = document.getElementById("clearBtn");
+    const catBtns = document.querySelectorAll(".cat-btn");
+
+    function showToast(msg, duration = 2600) {
+      statusToast.textContent = msg;
+      statusToast.style.display = "block";
+      clearTimeout(statusToast._timer);
+      if (duration > 0) {
+        statusToast._timer = setTimeout(() => {
+          statusToast.style.display = "none";
+        }, duration);
+      }
+    }
 
     // 2. Live GPS-tracking
     const gpsIcon = L.divIcon({
@@ -259,7 +341,7 @@
       iconAnchor: [7, 7]
     });
 
-    function startGPS() {
+    function startGPS(callback) {
       if (!navigator.geolocation) {
         alert("Geolocatie wordt niet ondersteund door deze browser.");
         return;
@@ -269,9 +351,14 @@
       gpsBtn.classList.add("active");
 
       if (watchId !== null) {
-        if (userLatLng) map.setView(userLatLng, Math.max(map.getZoom(), 15));
+        if (userLatLng) {
+          map.setView(userLatLng, Math.max(map.getZoom(), 14));
+          if (callback) callback();
+        }
         return;
       }
+
+      let firstFixDone = false;
 
       watchId = navigator.geolocation.watchPosition(
         (pos) => {
@@ -294,10 +381,15 @@
               map.panTo(userLatLng);
             }
           }
+
+          if (!firstFixDone && callback) {
+            firstFixDone = true;
+            callback();
+          }
         },
         (err) => {
           console.error(err);
-          alert("Kan GPS-locatie niet ophalen. Controleer of locatie-rechten aan staan.");
+          showToast("Geen GPS-locatie beschikbaar.");
           gpsBtn.classList.remove("active");
           followUser = false;
         },
@@ -318,7 +410,6 @@
       }
     });
 
-    // Stop automatisch mee-verschuiven zodra je zelf de kaart versleept
     map.on("dragstart", () => {
       followUser = false;
       gpsBtn.classList.remove("active");
@@ -369,7 +460,100 @@
       if (e.key === "Enter") searchPlaces();
     });
 
-    // 4. Doel instellen (via zoeken of tikken op de kaart)
+    // 4. Categorieën binnen 1 km via Overpass API
+    function clearPois() {
+      poiLayer.clearLayers();
+      if (radiusCircle) {
+        map.removeLayer(radiusCircle);
+        radiusCircle = null;
+      }
+      if (activeCatBtn) {
+        activeCatBtn.classList.remove("active");
+        activeCatBtn = null;
+      }
+    }
+
+    async function searchCategory(btn) {
+      // Tweede keer tikken op dezelfde knop wist de punaises
+      if (activeCatBtn === btn) {
+        clearPois();
+        return;
+      }
+
+      if (!userLatLng) {
+        showToast("Eerst GPS-locatie ophalen...", 0);
+        startGPS(() => searchCategory(btn));
+        return;
+      }
+
+      clearPois();
+      activeCatBtn = btn;
+      btn.classList.add("active");
+      resultsEl.style.display = "none";
+
+      const key = btn.dataset.key;
+      const val = btn.dataset.val;
+      const label = btn.dataset.label;
+      const [lat, lon] = userLatLng;
+
+      showToast(`${label} binnen 1 km zoeken...`, 0);
+
+      // Cirkel van 1 km op de kaart
+      radiusCircle = L.circle([lat, lon], {
+        radius: 1000,
+        color: "#2f855a",
+        weight: 1.5,
+        dashArray: "5, 6",
+        fillColor: "#2f855a",
+        fillOpacity: 0.05
+      }).addTo(map);
+
+      const query = `[out:json][timeout:15];
+        (
+          node["${key}"="${val}"](around:1000,${lat},${lon});
+          way["${key}"="${val}"](around:1000,${lat},${lon});
+        );
+        out center;`;
+
+      try {
+        const res = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          body: "data=" + encodeURIComponent(query)
+        });
+        const data = await res.json();
+
+        if (!data.elements || !data.elements.length) {
+          showToast(`Geen ${label.toLowerCase()} binnen 1 km gevonden.`);
+          return;
+        }
+
+        const bounds = L.latLngBounds([[lat, lon]]);
+
+        data.elements.forEach((el) => {
+          const elLat = el.lat !== undefined ? el.lat : el.center.lat;
+          const elLon = el.lon !== undefined ? el.lon : el.center.lon;
+          const name = (el.tags && el.tags.name) ? el.tags.name : label;
+
+          const marker = L.marker([elLat, elLon], { icon: greenPinIcon }).addTo(poiLayer);
+          marker.on("click", () => {
+            setDestination([elLat, elLon], name);
+          });
+          bounds.extend([elLat, elLon]);
+        });
+
+        map.fitBounds(bounds, { padding: [50, 50] });
+        showToast(`${data.elements.length}× ${label} gevonden binnen 1 km`);
+      } catch (err) {
+        console.error(err);
+        showToast("Fout bij ophalen categorie. Probeer opnieuw.");
+      }
+    }
+
+    catBtns.forEach((btn) => {
+      btn.addEventListener("click", () => searchCategory(btn));
+    });
+
+    // 5. Doel instellen (via zoeken, groene punaise of tikken op de kaart)
     function setDestination(latlng, label) {
       destLatLng = latlng;
       if (destMarker) map.removeLayer(destMarker);
@@ -378,7 +562,7 @@
         routeLayer = null;
       }
 
-      destMarker = L.marker(destLatLng).addTo(map);
+      destMarker = L.marker(destLatLng, { icon: greenPinIcon }).addTo(map);
       infoTitle.textContent = label || `${latlng[0].toFixed(5)}, ${latlng[1].toFixed(5)}`;
       infoMeta.textContent = "Tik op 'Wandelroute' om vanaf je GPS te berekenen";
       infoCard.style.display = "block";
@@ -389,7 +573,7 @@
       setDestination([e.latlng.lat, e.latlng.lng], "Gekozen punt op kaart");
     });
 
-    // 5. Wandelroute ophalen via OSRM
+    // 6. Wandelroute ophalen via FOSSGIS OSRM (voetpaden, 4 km/u)
     async function calculateWalkingRoute() {
       if (!destLatLng) return;
 
@@ -438,7 +622,7 @@
 
     routeBtn.addEventListener("click", calculateWalkingRoute);
 
-    // 6. Wissen
+    // 7. Wissen
     clearBtn.addEventListener("click", () => {
       if (destMarker) map.removeLayer(destMarker);
       if (routeLayer) map.removeLayer(routeLayer);
@@ -447,6 +631,7 @@
       destLatLng = null;
       infoCard.style.display = "none";
       searchInput.value = "";
+      clearPois();
     });
   </script>
 </body>
