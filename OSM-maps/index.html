@@ -403,7 +403,7 @@
 
       const startStr = `${userLatLng[1]},${userLatLng[0]}`;
       const endStr = `${destLatLng[1]},${destLatLng[0]}`;
-      const url = `https://router.project-osrm.org/route/v1/foot/${startStr};${endStr}?overview=full&geometries=geojson`;
+      const url = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${startStr};${endStr}?overview=full&geometries=geojson`;
 
       try {
         const res = await fetch(url);
