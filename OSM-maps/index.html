@@ -428,7 +428,7 @@
         map.fitBounds(routeLayer.getBounds(), { padding: [60, 60] });
 
         const km = (route.distance / 1000).toFixed(2);
-        const min = Math.round(route.duration / 60);
+        const min = Math.round((route.distance / 1000) / 4 * 60); // 4 km/u
         infoMeta.textContent = `${km} km · ongeveer ${min} min wandelen`;
       } catch (err) {
         console.error(err);
